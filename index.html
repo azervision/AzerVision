@@ -1,69 +1,276 @@
-from pathlib import Path
-import zipfile
 
-p = Path("/mnt/data/azervision_site/index.html")
-s = p.read_text(encoding="utf-8")
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050505">
+<title>AzerVision</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:dark}
+body{
+background:#050505;color:#eee;
+font-family:Arial, sans-serif;
+min-height:100vh;
+}
+header{
+position:sticky;top:0;z-index:20;
+background:#090909df;
+backdrop-filter:blur(22px);
+border-bottom:1px solid #ffffff17;
+padding:19px 7%;
+display:flex;align-items:center;
+justify-content:space-between;
+}
+.logo{font-size:23px;font-weight:800;letter-spacing:1px}
+.logo span{color:#999}
+nav{display:flex;gap:23px}
+nav a{color:#aaa;text-decoration:none;font-size:13px}
+nav a:hover{color:white}
+.container{width:min(1100px,90%);margin:auto}
+.hero{text-align:center;padding:90px 10px 55px}
+.tag{
+display:inline-block;border:1px solid #ffffff20;
+padding:8px 15px;border-radius:30px;
+font-size:11px;letter-spacing:2px;color:#bbb;
+background:#ffffff08;
+}
+.hero h1{
+font-size:clamp(38px,7vw,70px);
+margin:25px 0 15px;letter-spacing:-3px;
+}
+.hero h1 span{color:#999}
+.hero p{color:#888;line-height:1.8;font-size:14px}
+.glass{
+background:linear-gradient(140deg,#ffffff0c,#ffffff04);
+border:1px solid #ffffff20;
+box-shadow:inset 0 1px #ffffff12,0 15px 50px #000;
+backdrop-filter:blur(20px);
+border-radius:20px;
+padding:25px;margin-bottom:22px;
+}
+.section-title{font-size:19px;margin-bottom:8px}
+.sub{color:#777;font-size:12px;margin-bottom:22px}
+.upload{
+border:1px dashed #7777;border-radius:15px;
+padding:35px 15px;text-align:center;
+background:#ffffff04;
+}
+.upload h3{font-size:16px;margin-bottom:9px}
+.upload p{font-size:12px;color:#777;margin-bottom:18px}
+input[type=file]{max-width:100%;color:#999;font-size:12px}
+button{
+background:linear-gradient(135deg,#eee,#999);
+color:#080808;border:0;padding:12px 20px;
+border-radius:9px;font-weight:700;
+cursor:pointer;
+}
+button:hover{filter:brightness(1.15)}
+.grid{
+display:grid;grid-template-columns:repeat(2,1fr);
+gap:14px;
+}
+.profile{
+border:1px solid #ffffff20;
+background:#ffffff05;border-radius:14px;
+padding:19px;cursor:pointer;
+transition:.2s;
+}
+.profile:hover,.profile.active{
+border-color:#ddd;
+background:#ffffff12;
+box-shadow:0 0 20px #ffffff0c;
+}
+.profile h3{font-size:13px;letter-spacing:1px}
+.profile p{font-size:11px;color:#888;margin-top:8px;line-height:1.5}
+.control{margin:22px 0}
+.control label{
+display:flex;justify-content:space-between;
+font-size:13px;color:#bbb;margin-bottom:12px;
+}
+output{color:#fff}
+input[type=range]{
+width:100%;accent-color:#ddd;cursor:pointer;
+}
+.comparison{
+position:relative;display:grid;
+grid-template-columns:1fr 1fr;
+gap:2px;overflow:hidden;
+border-radius:14px;background:#111;
+min-height:220px;
+}
+.preview{
+display:grid;place-items:center;
+background:#101010;min-height:220px;
+color:#777;font-size:12px;text-align:center;
+padding:15px;
+}
+video{width:100%;max-height:350px;background:#000}
+.audio{width:100%;margin-top:15px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.secondary{
+background:#ffffff0b;color:#ddd;
+border:1px solid #ffffff25;
+}
+footer{
+text-align:center;padding:35px 10px;
+color:#666;font-size:12px;
+border-top:1px solid #ffffff15;
+margin-top:60px;
+}
+.socials{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.socials a{
+color:#ccc;text-decoration:none;
+border:1px solid #ffffff22;
+padding:10px 16px;border-radius:9px;
+font-size:12px;
+}
+@media(max-width:650px){
+header{padding:16px 5%}
+nav{gap:12px}
+nav a{font-size:11px}
+.hero{padding-top:65px}
+.glass{padding:19px}
+.grid{grid-template-columns:1fr}
+.comparison{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">Azer<span>Vision</span></div>
+<nav>
+<a href="#studio">Studio</a>
+<a href="#quality">Quality</a>
+<a href="#profile">Profile</a>
+</nav>
+</header>
 
-# Add short cinematic intro overlay and animations.
-s = s.replace(
-'header{position:sticky;top:0;z-index:20;',
-'''#intro{position:fixed;inset:0;z-index:1000;background:#050505;display:grid;place-items:center;pointer-events:none;animation:introFade 2s ease forwards}
-#intro .intro-mark{font-size:clamp(28px,6vw,54px);font-weight:760;letter-spacing:.05em;opacity:0;animation:markReveal .9s .35s ease forwards}
-#intro .intro-mark span{color:#aaa}
-#intro .intro-light{position:absolute;width:min(70vw,520px);height:1px;background:#f5f5f5;box-shadow:0 0 12px #fff,0 0 35px #ddd;transform:scaleX(0);animation:lightSweep .75s ease forwards}
-@keyframes lightSweep{0%{transform:scaleX(0)}55%{transform:scaleX(1)}100%{transform:scaleX(0)}}
-@keyframes markReveal{to{opacity:1;filter:drop-shadow(0 0 12px #ffffff35)}}
-@keyframes introFade{0%,78%{opacity:1}100%{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){#intro{display:none}}
-header{position:sticky;top:0;z-index:20;'''
-)
+<main class="container">
+<section class="hero">
+<div class="tag">VIDEO QUALITY STUDIO</div>
+<h1>See Every <span>Detail.</span></h1>
+<p>Refine your visuals. Explore a cleaner viewing experience.<br>A new perspective on video quality.</p>
+</section>
 
-s = s.replace('<body>\n<header>', '<body>\n<div id="intro" aria-hidden="true"><div class="intro-light"></div><div class="intro-mark">Azer<span>Vision</span></div></div>\n<header>')
+<section class="glass" id="studio">
+<h2 class="section-title">VIDEO STUDIO</h2>
+<p class="sub">Upload your video and preview it in the studio.</p>
+<div class="upload">
+<h3>Upload Your Video</h3>
+<p>Choose a video from your device.</p>
+<input id="videoFile" type="file" accept="video/*">
+</div>
+<div class="comparison" style="margin-top:20px">
+<div class="preview">
+<div>
+<p>ORIGINAL</p>
+<video id="original" controls style="display:none"></video>
+</div>
+</div>
+<div class="preview">
+<div>
+<p>PREVIEW</p>
+<video id="preview" controls style="display:none"></video>
+</div>
+</div>
+</div>
+</section>
 
-old = '''<div class="control"><label for="detail">Detail Recovery <output id="detailVal">45</output></label><input id="detail" type="range" min="0" max="100" value="45"></div>
-</div>'''
-new = '''<div class="control"><label for="detail">Detail Recovery <output id="detailVal">45</output></label><input id="detail" type="range" min="0" max="100" value="45"></div>
-<div class="control"><label for="aaBlur">AntiAliased Blur <output id="aaBlurVal">0</output></label><input id="aaBlur" type="range" min="0" max="100" value="0"></div>
-<div class="control"><label for="dehalo">Dehalo <output id="dehaloVal">0</output></label><input id="dehalo" type="range" min="0" max="100" value="0"></div>
-<div class="control"><label for="compression">Revert Compression <output id="compressionVal">35</output></label><input id="compression" type="range" min="0" max="100" value="35"></div>
-<div class="control"><label for="recover">Recover Original Details <output id="recoverVal">40</output></label><input id="recover" type="range" min="0" max="100" value="40"></div>
-<div class="control"><label for="speed">Upscaling Speed Up <output id="speedVal">50</output></label><input id="speed" type="range" min="0" max="100" value="50"></div>
-</div>'''
-s = s.replace(old, new)
+<section class="glass" id="quality">
+<h2 class="section-title">QUALITY PROFILES</h2>
+<p class="sub">Choose your preferred visual profile.</p>
+<div class="grid">
+<div class="profile active" data-profile="BALANCED">
+<h3>BALANCED</h3><p>Balanced visual settings for everyday content.</p>
+</div>
+<div class="profile" data-profile="DETAIL BOOST">
+<h3>DETAIL BOOST</h3><p>Focus on detail and visual clarity.</p>
+</div>
+<div class="profile" data-profile="CLEAN QUALITY">
+<h3>CLEAN QUALITY</h3><p>A clean and refined visual appearance.</p>
+</div>
+<div class="profile" data-profile="CUSTOM">
+<h3>CUSTOM</h3><p>Personalize your own settings.</p>
+</div>
+</div>
+</section>
 
-s = s.replace(
-'<input id="showcaseFile" type="file" accept="video/*" aria-label="Choose showcase video"><input id="youtubeUrl"',
-'<input id="showcaseFile" type="file" accept="video/*" aria-label="Choose showcase video"><input id="audioFile" type="file" accept="audio/*" aria-label="Choose audio file"><input id="youtubeUrl"'
-)
-s = s.replace(
-'<p class="hint">The YouTube player loads only after you press the button. Local uploads are previewed in this browser and are not published to the website.</p>',
-'<audio id="showcaseAudio" controls style="display:none;width:100%;margin-top:12px"></audio><p class="hint">The YouTube player loads only after you press the button. Local video and audio uploads are previewed in this browser and are not published to the website.</p>'
-)
+<section class="glass">
+<h2 class="section-title">ADVANCED SETTINGS</h2>
+<p class="sub">Customize your visual preferences.</p>
+<div id="controls"></div>
+</section>
 
-s = s.replace(
-"[['sharp','sharpVal'],['noise','noiseVal'],['detail','detailVal']].forEach(([input,out])=>$(input).addEventListener('input',()=>$(out).textContent=$(input).value));",
-"[['sharp','sharpVal'],['noise','noiseVal'],['detail','detailVal'],['aaBlur','aaBlurVal'],['dehalo','dehaloVal'],['compression','compressionVal'],['recover','recoverVal'],['speed','speedVal']].forEach(([input,out])=>$(input).addEventListener('input',()=>$(out).textContent=$(input).value));"
-)
-s = s.replace(
-"[['sharp','sharpVal'],['noise','noiseVal'],['detail','detailVal']].forEach(([id,out],i)=>{$(id).value=vals[i];$(out).textContent=vals[i]})",
-"[['sharp','sharpVal'],['noise','noiseVal'],['detail','detailVal']].forEach(([id,out],i)=>{$(id).value=vals[i];$(out).textContent=vals[i]})"
-)
+<section class="glass">
+<h2 class="section-title">AUDIO STUDIO</h2>
+<p class="sub">Add an audio file for local preview.</p>
+<input id="audioFile" type="file" accept="audio/*">
+<audio id="audioPreview" class="audio" controls style="display:none"></audio>
+</section>
 
-# Ensure both comparison videos render at the full comparison-frame width, not the clipped pane width.
-s = s.replace(
-"setSplit(50);\nfunction loadVideo",
-"setSplit(50);\nfunction sizeComparisonVideos(){const w=frame.clientWidth,h=frame.clientHeight;[low,high].forEach(v=>{v.style.width=w+'px';v.style.height=h+'px';});}\nsizeComparisonVideos();window.addEventListener('resize',sizeComparisonVideos);\nfunction loadVideo"
-)
+<section class="glass" id="profile">
+<h2 class="section-title">CREATOR PROFILE</h2>
+<p class="sub">Connect with Azercr⁷.</p>
+<h2 style="font-size:25px;margin:15px 0">Azercr⁷</h2>
+<div class="socials">
+<a href="https://www.tiktok.com/@ftb_amz?_r=1&_t=ZS-9CaKIFBhtci" target="_blank">TikTok</a>
+<a href="https://t.me/VelzixEditor" target="_blank">Telegram</a>
+<a href="https://youtube.com/@azercr?si=lkF_72y99Xnl32ng" target="_blank">YouTube</a>
+</div>
+</section>
+</main>
 
-# Add audio file preview handler.
-s = s.replace(
-"let showcaseUrl=null;\n$('showcaseFile').addEventListener",
-"let showcaseUrl=null,audioUrl=null;\n$('audioFile').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(file);$('showcaseAudio').src=audioUrl;$('showcaseAudio').style.display='block';});\n$('showcaseFile').addEventListener"
-)
+<footer>
+AzerVision · Visual Quality Studio
+</footer>
 
-p.write_text(s, encoding="utf-8")
-zip_path = Path("/mnt/data/AzerVision_site_bundle.zip")
-with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
-    z.write(p, "index.html")
-print(f"Updated {p} ({p.stat().st_size:,} bytes)")
-print(f"Updated {zip_path} ({zip_path.stat().st_size:,} bytes)")
+<script>
+const settings=[
+["Sharpness",45],["Noise Reduction",35],
+["Detail Recovery",45],["AntiAliased Blur",0],
+["Dehalo",0],["Revert Compression",35],
+["Recover Original Details",40],["Upscaling Speed Up",50]
+];
+const controls=document.getElementById("controls");
+settings.forEach(([name,value],i)=>{
+const id="setting"+i;
+controls.innerHTML+=`
+<div class="control">
+<label for="${id}">${name}<output id="${id}Val">${value}</output></label>
+<input type="range" id="${id}" min="0" max="100" value="${value}">
+</div>`;
+});
+settings.forEach((_,i)=>{
+const el=document.getElementById("setting"+i);
+el.addEventListener("input",()=>{
+document.getElementById("setting"+i+"Val").textContent=el.value;
+});
+});
+document.querySelectorAll(".profile").forEach(card=>{
+card.addEventListener("click",()=>{
+document.querySelectorAll(".profile").forEach(x=>x.classList.remove("active"));
+card.classList.add("active");
+});
+});
+let videoURL=null,audioURL=null;
+document.getElementById("videoFile").addEventListener("change",e=>{
+const file=e.target.files[0];if(!file)return;
+if(videoURL)URL.revokeObjectURL(videoURL);
+videoURL=URL.createObjectURL(file);
+["original","preview"].forEach(id=>{
+const v=document.getElementById(id);
+v.src=videoURL;v.style.display="block";
+});
+});
+document.getElementById("audioFile").addEventListener("change",e=>{
+const file=e.target.files[0];if(!file)return;
+if(audioURL)URL.revokeObjectURL(audioURL);
+audioURL=URL.createObjectURL(file);
+const audio=document.getElementById("audioPreview");
+audio.src=audioURL;audio.style.display="block";
+});
+</script>
+</body>
+</html>
