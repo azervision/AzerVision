@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AZERVISION - Video Enhancer</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#090a10;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px;
+ border-bottom:1px solid #242530;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.logo{
+ font-size:25px;
+ font-weight:900;
+ letter-spacing:2px;
+ color:#a78bfa;
+}
+.tag{color:#aaa;font-size:12px}
+main{
+ max-width:650px;
+ margin:55px auto;
+ padding:20px;
+}
+h1{
+ text-align:center;
+ font-size:34px;
+ margin-bottom:10px;
+}
+.desc{
+ text-align:center;
+ color:#9293a1;
+ margin-bottom:35px;
+}
+.upload{
+ border:2px dashed #514078;
+ background:#151522;
+ border-radius:18px;
+ padding:35px 15px;
+ text-align:center;
+ cursor:pointer;
+}
+.upload p{color:#aaa;font-size:14px}
+input[type=file]{display:none}
+video{
+ width:100%;
+ max-height:350px;
+ margin-top:20px;
+ border-radius:12px;
+ display:none;
+ background:black;
+}
+h3{font-size:15px;margin-top:28px}
+.qualities{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
+}
+.qualities label{
+ background:#191a27;
+ padding:16px 5px;
+ text-align:center;
+ border-radius:10px;
+ border:1px solid #303142;
+ cursor:pointer;
+}
+.qualities input{accent-color:#a78bfa}
+input[type=range]{width:100%;accent-color:#a78bfa}
+button{
+ width:100%;
+ margin-top:25px;
+ padding:17px;
+ border:0;
+ border-radius:12px;
+ background:linear-gradient(90deg,#7955d9,#a855f7);
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+#status{
+ color:#bca6ff;
+ text-align:center;
+ margin-top:18px;
+}
+footer{
+ text-align:center;
+ color:#666;
+ padding:30px;
+ font-size:12px;
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">AZERVISION</div>
+ <div class="tag">FREE VIDEO ENHANCER</div>
+</header>
+<main>
+ <h1>Upgrade Your Video.</h1>
+ <p class="desc">Improve your video quality with AZERVISION.</p>
+
+ <label class="upload" for="file">
+  <div style="font-size:40px">↥</div>
+  <strong>Upload your video</strong>
+  <p>MP4, MOV and other supported formats</p>
+  <p id="filename">Choose a video from your device</p>
+ </label>
+
+ <input id="file" type="file" accept="video/*">
+ <video id="preview" controls></video>
+
+ <h3>OUTPUT QUALITY</h3>
+ <div class="qualities">
+  <label><input type="radio" name="quality" value="1080" checked> 1080p</label>
+  <label><input type="radio" name="quality" value="1440"> 2K</label>
+  <label><input type="radio" name="quality" value="2160"> 4K</label>
+ </div>
+
+ <h3>SHARPNESS</h3>
+ <input id="sharpness" type="range" min="0" max="100" value="50">
+ <p id="sharpValue" style="color:#aaa">50%</p>
+
+ <button id="enhance">ENHANCE VIDEO</button>
+ <p id="status">Ready to upload.</p>
+</main>
+<footer>AZERVISION © 2026 · VIDEO ENHANCEMENT</footer>
+
+<script>
+const file=document.getElementById("file");
+const preview=document.getElementById("preview");
+const status=document.getElementById("status");
+let videoURL="";
+
+file.addEventListener("change",()=>{
+ const selected=file.files[0];
+ if(!selected)return;
+ if(videoURL)URL.revokeObjectURL(videoURL);
+ videoURL=URL.createObjectURL(selected);
+ preview.src=videoURL;
+ preview.style.display="block";
+ document.getElementById("filename").textContent=selected.name;
+ status.textContent="Video loaded successfully.";
+});
+
+document.getElementById("sharpness").addEventListener("input",e=>{
+ document.getElementById("sharpValue").textContent=e.target.value+"%";
+});
+
+document.getElementById("enhance").addEventListener("click",()=>{
+ if(!file.files.length){
+  status.textContent="Please upload a video first.";
+  return;
+ }
+ status.textContent="Upload successful. Video processing engine is not connected yet.";
+});
+</script>
+</body>
+</html>
