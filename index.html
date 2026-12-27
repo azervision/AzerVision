@@ -1,174 +1,69 @@
+from pathlib import Path
+import zipfile
 
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AZERVISION - Video Enhancer</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:#090a10;
- color:white;
- font-family:Arial,sans-serif;
-}
-header{
- padding:22px;
- border-bottom:1px solid #242530;
- display:flex;
- justify-content:space-between;
- align-items:center;
-}
-.logo{
- font-size:25px;
- font-weight:900;
- letter-spacing:2px;
- color:#a78bfa;
-}
-.tag{color:#aaa;font-size:12px}
-main{
- max-width:650px;
- margin:55px auto;
- padding:20px;
-}
-h1{
- text-align:center;
- font-size:34px;
- margin-bottom:10px;
-}
-.desc{
- text-align:center;
- color:#9293a1;
- margin-bottom:35px;
-}
-.upload{
- display:block;
- width:100%;
- max-width:100%;
- min-height:180px;
- border:2px dashed #514078;
- background:#151522;
- border-radius:18px;
- padding:35px 15px;
- text-align:center;
- cursor:pointer;
- overflow:hidden;
-}
-.upload p{color:#aaa;font-size:14px}
-input[type=file]{display:none}
-video{
- width:100%;
- max-height:350px;
- margin-top:20px;
- border-radius:12px;
- display:none;
- background:black;
-}
-h3{font-size:15px;margin-top:28px}
-.qualities{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:10px;
-}
-.qualities label{
- background:#191a27;
- padding:16px 5px;
- text-align:center;
- border-radius:10px;
- border:1px solid #303142;
- cursor:pointer;
-}
-.qualities input{accent-color:#a78bfa}
-input[type=range]{width:100%;accent-color:#a78bfa}
-button{
- width:100%;
- margin-top:25px;
- padding:17px;
- border:0;
- border-radius:12px;
- background:linear-gradient(90deg,#7955d9,#a855f7);
- color:white;
- font-size:16px;
- font-weight:bold;
- cursor:pointer;
-}
-#status{
- color:#bca6ff;
- text-align:center;
- margin-top:18px;
-}
-footer{
- text-align:center;
- color:#666;
- padding:30px;
- font-size:12px;
-}
-</style>
-</head>
-<body>
-<header>
- <div class="logo">AZERVISION</div>
- <div class="tag">FREE VIDEO ENHANCER</div>
-</header>
-<main>
- <h1>Upgrade Your Video.</h1>
- <p class="desc">Improve your video quality with AZERVISION.</p>
+p = Path("/mnt/data/azervision_site/index.html")
+s = p.read_text(encoding="utf-8")
 
- <label class="upload" for="file">
-  <div style="font-size:40px">↥</div>
-  <strong>Upload your video</strong>
-  <p>MP4, MOV and other supported formats</p>
-  <p id="filename">Choose a video from your device</p>
- </label>
+# Add short cinematic intro overlay and animations.
+s = s.replace(
+'header{position:sticky;top:0;z-index:20;',
+'''#intro{position:fixed;inset:0;z-index:1000;background:#050505;display:grid;place-items:center;pointer-events:none;animation:introFade 2s ease forwards}
+#intro .intro-mark{font-size:clamp(28px,6vw,54px);font-weight:760;letter-spacing:.05em;opacity:0;animation:markReveal .9s .35s ease forwards}
+#intro .intro-mark span{color:#aaa}
+#intro .intro-light{position:absolute;width:min(70vw,520px);height:1px;background:#f5f5f5;box-shadow:0 0 12px #fff,0 0 35px #ddd;transform:scaleX(0);animation:lightSweep .75s ease forwards}
+@keyframes lightSweep{0%{transform:scaleX(0)}55%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes markReveal{to{opacity:1;filter:drop-shadow(0 0 12px #ffffff35)}}
+@keyframes introFade{0%,78%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#intro{display:none}}
+header{position:sticky;top:0;z-index:20;'''
+)
 
- <input id="file" type="file" accept="video/*">
- <video id="preview" controls></video>
+s = s.replace('<body>\n<header>', '<body>\n<div id="intro" aria-hidden="true"><div class="intro-light"></div><div class="intro-mark">Azer<span>Vision</span></div></div>\n<header>')
 
- <h3>OUTPUT QUALITY</h3>
- <div class="qualities">
-  <label><input type="radio" name="quality" value="1080" checked> 1080p</label>
-  <label><input type="radio" name="quality" value="1440"> 2K</label>
-  <label><input type="radio" name="quality" value="2160"> 4K</label>
- </div>
+old = '''<div class="control"><label for="detail">Detail Recovery <output id="detailVal">45</output></label><input id="detail" type="range" min="0" max="100" value="45"></div>
+</div>'''
+new = '''<div class="control"><label for="detail">Detail Recovery <output id="detailVal">45</output></label><input id="detail" type="range" min="0" max="100" value="45"></div>
+<div class="control"><label for="aaBlur">AntiAliased Blur <output id="aaBlurVal">0</output></label><input id="aaBlur" type="range" min="0" max="100" value="0"></div>
+<div class="control"><label for="dehalo">Dehalo <output id="dehaloVal">0</output></label><input id="dehalo" type="range" min="0" max="100" value="0"></div>
+<div class="control"><label for="compression">Revert Compression <output id="compressionVal">35</output></label><input id="compression" type="range" min="0" max="100" value="35"></div>
+<div class="control"><label for="recover">Recover Original Details <output id="recoverVal">40</output></label><input id="recover" type="range" min="0" max="100" value="40"></div>
+<div class="control"><label for="speed">Upscaling Speed Up <output id="speedVal">50</output></label><input id="speed" type="range" min="0" max="100" value="50"></div>
+</div>'''
+s = s.replace(old, new)
 
- <h3>SHARPNESS</h3>
- <input id="sharpness" type="range" min="0" max="100" value="50">
- <p id="sharpValue" style="color:#aaa">50%</p>
+s = s.replace(
+'<input id="showcaseFile" type="file" accept="video/*" aria-label="Choose showcase video"><input id="youtubeUrl"',
+'<input id="showcaseFile" type="file" accept="video/*" aria-label="Choose showcase video"><input id="audioFile" type="file" accept="audio/*" aria-label="Choose audio file"><input id="youtubeUrl"'
+)
+s = s.replace(
+'<p class="hint">The YouTube player loads only after you press the button. Local uploads are previewed in this browser and are not published to the website.</p>',
+'<audio id="showcaseAudio" controls style="display:none;width:100%;margin-top:12px"></audio><p class="hint">The YouTube player loads only after you press the button. Local video and audio uploads are previewed in this browser and are not published to the website.</p>'
+)
 
- <button id="enhance">ENHANCE VIDEO</button>
- <p id="status">Ready to upload.</p>
-</main>
-<footer>AZERVISION © 2026 · VIDEO ENHANCEMENT</footer>
+s = s.replace(
+"[['sharp','sharpVal'],['noise','noiseVal'],['detail','detailVal']].forEach(([input,out])=>$(input).addEventListener('input',()=>$(out).textContent=$(input).value));",
+"[['sharp','sharpVal'],['noise','noiseVal'],['detail','detailVal'],['aaBlur','aaBlurVal'],['dehalo','dehaloVal'],['compression','compressionVal'],['recover','recoverVal'],['speed','speedVal']].forEach(([input,out])=>$(input).addEventListener('input',()=>$(out).textContent=$(input).value));"
+)
+s = s.replace(
+"[['sharp','sharpVal'],['noise','noiseVal'],['detail','detailVal']].forEach(([id,out],i)=>{$(id).value=vals[i];$(out).textContent=vals[i]})",
+"[['sharp','sharpVal'],['noise','noiseVal'],['detail','detailVal']].forEach(([id,out],i)=>{$(id).value=vals[i];$(out).textContent=vals[i]})"
+)
 
-<script>
-const file=document.getElementById("file");
-const preview=document.getElementById("preview");
-const status=document.getElementById("status");
-let videoURL="";
+# Ensure both comparison videos render at the full comparison-frame width, not the clipped pane width.
+s = s.replace(
+"setSplit(50);\nfunction loadVideo",
+"setSplit(50);\nfunction sizeComparisonVideos(){const w=frame.clientWidth,h=frame.clientHeight;[low,high].forEach(v=>{v.style.width=w+'px';v.style.height=h+'px';});}\nsizeComparisonVideos();window.addEventListener('resize',sizeComparisonVideos);\nfunction loadVideo"
+)
 
-file.addEventListener("change",()=>{
- const selected=file.files[0];
- if(!selected)return;
- if(videoURL)URL.revokeObjectURL(videoURL);
- videoURL=URL.createObjectURL(selected);
- preview.src=videoURL;
- preview.style.display="block";
- document.getElementById("filename").textContent=selected.name;
- status.textContent="Video loaded successfully.";
-});
+# Add audio file preview handler.
+s = s.replace(
+"let showcaseUrl=null;\n$('showcaseFile').addEventListener",
+"let showcaseUrl=null,audioUrl=null;\n$('audioFile').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(file);$('showcaseAudio').src=audioUrl;$('showcaseAudio').style.display='block';});\n$('showcaseFile').addEventListener"
+)
 
-document.getElementById("sharpness").addEventListener("input",e=>{
- document.getElementById("sharpValue").textContent=e.target.value+"%";
-});
-
-document.getElementById("enhance").addEventListener("click",()=>{
- if(!file.files.length){
-  status.textContent="Please upload a video first.";
-  return;
- }
- status.textContent="Upload successful. Video processing engine is not connected yet.";
-});
-</script>
-</body>
-</html>
+p.write_text(s, encoding="utf-8")
+zip_path = Path("/mnt/data/AzerVision_site_bundle.zip")
+with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
+    z.write(p, "index.html")
+print(f"Updated {p} ({p.stat().st_size:,} bytes)")
+print(f"Updated {zip_path} ({zip_path.stat().st_size:,} bytes)")
