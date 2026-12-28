@@ -344,489 +344,810 @@ main{padding-top:32px}
 <script type="module">
 import {FFmpeg} from "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js";
 import {fetchFile,toBlobURL} from "https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js";
-
-// ONNX Runtime AI Engine
 import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.mjs";
+
 ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/";
+ort.env.wasm.numThreads = 1;
 
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-let engine=null;
-let loading=null;
-let currentFile=null;
-let mediaType=null;
-let mediaURL=null;
-let resultURL=null;
-let busy=false;
-let resolution=1080;
+const MODEL_URL =
+"https://huggingface.co/relax123666/clearpic-models/resolve/main/realesr-general-x4v3.onnx";
 
-const input=$("fileInput");
-const processBtn=$("processBtn");
-const downloadBtn=$("downloadBtn");
+const TILE_SIZE = 128;
+const IMAGE_MAX_SIDE = 768;
+const VIDEO_MAX_SIDE = 270;
+const VIDEO_MAX_SECONDS = 3;
+const VIDEO_FPS = 12;
 
-const before=$("beforeMedia");
-const after=$("afterMedia");
-const afterLayer=$("afterLayer");
+let aiSession = null;
+let aiLoading = null;
+let engine = null;
+let engineLoading = null;
 
-const settingInputs={};
-document.querySelectorAll("[data-setting]").forEach(input=>{
-settingInputs[input.dataset.setting]=input;
-input.addEventListener("input",()=>{
-input.nextElementSibling.textContent=input.value+"%";
-});
-});
+let currentFile = null;
+let mediaType = null;
+let mediaURL = null;
+let resultURL = null;
+let busy = false;
+let resolution = 1080;
 
-function val(name){
-return Number(settingInputs[name].value)/100;
-}
+const input = $("fileInput");
+const processBtn = $("processBtn");
+const downloadBtn = $("downloadBtn");
 
-function status(title,message,percent=null){
-$("status").style.display="block";
-$("statusTitle").textContent=title;
-$("statusText").textContent=message;
-if(percent!==null)$("progressFill").style.width=percent+"%";
-}
+const before = $("beforeMedia");
+const after = $("afterMedia");
+const afterLayer = $("afterLayer");
 
-document.querySelectorAll(".main-tab").forEach(tab=>{
-tab.addEventListener("click",()=>{
-document.querySelectorAll(".main-tab").forEach(x=>x.classList.remove("active"));
-document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
-tab.classList.add("active");
-$(tab.dataset.view).classList.add("active");
-});
+const settingInputs = {};
+
+document.querySelectorAll("[data-setting]").forEach(el => {
+    settingInputs[el.dataset.setting] = el;
+
+    el.addEventListener("input", () => {
+        el.nextElementSibling.textContent = el.value + "%";
+    });
 });
 
-document.querySelectorAll(".resolution").forEach(button=>{
-button.addEventListener("click",()=>{
-document.querySelectorAll(".resolution").forEach(x=>x.classList.remove("active"));
-button.classList.add("active");
-resolution=Number(button.dataset.resolution);
-});
-});
-
-function clearResult(){
-downloadBtn.style.display="none";
-downloadBtn.removeAttribute("href");
-if(resultURL){
-URL.revokeObjectURL(resultURL);
-resultURL=null;
-}
+function val(name) {
+    return Number(settingInputs[name].value) / 100;
 }
 
-function makeComparison(type,url){
-before.innerHTML="";
-after.innerHTML="";
-let a=document.createElement(type==="image"?"img":"video");
-let b=document.createElement(type==="image"?"img":"video");
-a.src=url;
-b.src=url;
-if(type==="video"){
-a.controls=true;
-b.controls=true;
-a.muted=true;
-b.muted=true;
-a.playsInline=true;
-b.playsInline=true;
-a.addEventListener("timeupdate",()=>{
-if(!b.seeking&&Math.abs(a.currentTime-b.currentTime)>.25)b.currentTime=a.currentTime;
-});
-a.addEventListener("play",()=>b.play().catch(()=>{}));
-a.addEventListener("pause",()=>b.pause());
-}
-before.appendChild(a);
-after.appendChild(b);
-afterLayer.style.width="50%";
-$("compareRange").value=50;
+function status(title, message, percent = null) {
+    $("status").style.display = "block";
+    $("statusTitle").textContent = title;
+    $("statusText").textContent = message;
+
+    if (percent !== null) {
+        $("progressFill").style.width =
+            Math.max(0, Math.min(100, percent)) + "%";
+    }
 }
 
-input.addEventListener("change",()=>{
-const file=input.files?.[0];
-if(!file)return;
-if(!file.type.startsWith("image/")&&!file.type.startsWith("video/")){
-alert("Unsupported file format.");
-input.value="";
-return;
-}
-if(mediaURL)URL.revokeObjectURL(mediaURL);
-clearResult();
-
-currentFile=file;
-mediaType=file.type.startsWith("image/")?"image":"video";
-mediaURL=URL.createObjectURL(file);
-
-$("originalImage").style.display="none";
-$("originalVideo").style.display="none";
-
-if(mediaType==="image"){
-$("originalImage").src=mediaURL;
-$("originalImage").style.display="block";
-}else{
-$("originalVideo").src=mediaURL;
-$("originalVideo").style.display="block";
+function makeCanvas(width, height) {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    return canvas;
 }
 
-$("fileInfo").style.display="block";
-$("fileInfo").textContent=file.name+" · "+(file.size/1048576).toFixed(2)+" MB";
+/* PAGE TABS */
 
-processBtn.style.display="block";
-processBtn.disabled=false;
-processBtn.textContent="PROCESS "+mediaType.toUpperCase();
-$("status").style.display="none";
-makeComparison(mediaType,mediaURL);
+document.querySelectorAll(".main-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+        document.querySelectorAll(".main-tab").forEach(x =>
+            x.classList.remove("active")
+        );
+
+        document.querySelectorAll(".view").forEach(x =>
+            x.classList.remove("active")
+        );
+
+        tab.classList.add("active");
+        $(tab.dataset.view).classList.add("active");
+    });
 });
 
-async function loadEngine(){
-if(engine)return engine;
-if(loading)return loading;
+/* RESOLUTION */
 
-loading=(async()=>{
-const instance=new FFmpeg();
+document.querySelectorAll(".resolution").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelectorAll(".resolution").forEach(x =>
+            x.classList.remove("active")
+        );
 
-try{
-status("LOADING ENGINE","Downloading the processing engine. First use may take longer.");
-
-const base="https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm";
-const worker="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js";
-
-const [workerURL,coreURL,wasmURL]=await Promise.all([
-toBlobURL(worker,"text/javascript"),
-toBlobURL(base+"/ffmpeg-core.js","text/javascript"),
-toBlobURL(base+"/ffmpeg-core.wasm","application/wasm")
-]);
-
-instance.on("progress",({progress})=>{
-status("PROCESSING VIDEO","Applying your settings...",Math.round(progress*100));
+        button.classList.add("active");
+        resolution = Number(button.dataset.resolution);
+    });
 });
 
-await instance.load({
-classWorkerURL:workerURL,
-coreURL,
-wasmURL
+/* RESULT MANAGEMENT */
+
+function clearResult() {
+    downloadBtn.style.display = "none";
+    downloadBtn.removeAttribute("href");
+
+    if (resultURL) {
+        URL.revokeObjectURL(resultURL);
+        resultURL = null;
+    }
+}
+
+/* BEFORE / AFTER */
+
+function makeComparison(type, url) {
+    before.innerHTML = "";
+    after.innerHTML = "";
+
+    const a = document.createElement(type === "image" ? "img" : "video");
+    const b = document.createElement(type === "image" ? "img" : "video");
+
+    a.src = url;
+    b.src = url;
+
+    if (type === "video") {
+        a.controls = true;
+        b.controls = true;
+        a.muted = true;
+        b.muted = true;
+        a.playsInline = true;
+        b.playsInline = true;
+
+        a.addEventListener("timeupdate", () => {
+            if (!b.seeking && Math.abs(a.currentTime - b.currentTime) > 0.25) {
+                b.currentTime = a.currentTime;
+            }
+        });
+
+        a.addEventListener("play", () => b.play().catch(() => {}));
+        a.addEventListener("pause", () => b.pause());
+    }
+
+    before.appendChild(a);
+    after.appendChild(b);
+
+    afterLayer.style.width = "50%";
+    $("compareRange").value = 50;
+}
+
+/* FILE SELECTION */
+
+input.addEventListener("change", () => {
+    const file = input.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/") &&
+        !file.type.startsWith("video/")) {
+        alert("Unsupported file format.");
+        input.value = "";
+        return;
+    }
+
+    if (mediaURL) URL.revokeObjectURL(mediaURL);
+
+    clearResult();
+
+    currentFile = file;
+    mediaType = file.type.startsWith("image/") ? "image" : "video";
+    mediaURL = URL.createObjectURL(file);
+
+    $("originalImage").style.display = "none";
+    $("originalVideo").style.display = "none";
+
+    if (mediaType === "image") {
+        $("originalImage").src = mediaURL;
+        $("originalImage").style.display = "block";
+    } else {
+        $("originalVideo").src = mediaURL;
+        $("originalVideo").style.display = "block";
+    }
+
+    $("fileInfo").style.display = "block";
+    $("fileInfo").textContent =
+        file.name + " · " + (file.size / 1048576).toFixed(2) + " MB";
+
+    processBtn.style.display = "block";
+    processBtn.disabled = false;
+    processBtn.textContent = "AI ENHANCE " + mediaType.toUpperCase();
+
+    $("status").style.display = "none";
+
+    makeComparison(mediaType, mediaURL);
 });
 
-engine=instance;
-return instance;
-}catch(error){
-instance.terminate();
-throw error;
-}finally{
-loading=null;
+/* LOAD REAL AI MODEL */
+
+async function loadAI() {
+    if (aiSession) return aiSession;
+    if (aiLoading) return aiLoading;
+
+    aiLoading = (async () => {
+        status(
+            "LOADING AI MODEL",
+            "Downloading Real-ESRGAN. First use requires an internet connection."
+        );
+
+        const session = await ort.InferenceSession.create(
+            MODEL_URL,
+            {
+                executionProviders: ["wasm"],
+                graphOptimizationLevel: "all"
+            }
+        );
+
+        aiSession = session;
+        return session;
+    })();
+
+    try {
+        return await aiLoading;
+    } finally {
+        aiLoading = null;
+    }
 }
-})();
 
-return loading;
+/* AI TILE PROCESSING */
+
+async function enhanceTile(canvas) {
+    const session = await loadAI();
+
+    const width = canvas.width;
+    const height = canvas.height;
+
+    const ctx = canvas.getContext("2d", {
+        willReadFrequently: true
+    });
+
+    const rgba = ctx.getImageData(
+        0, 0, width, height
+    ).data;
+
+    const size = width * height;
+    const chw = new Float32Array(size * 3);
+
+    for (let i = 0; i < size; i++) {
+        chw[i] = rgba[i * 4] / 255;
+        chw[size + i] = rgba[i * 4 + 1] / 255;
+        chw[size * 2 + i] = rgba[i * 4 + 2] / 255;
+    }
+
+    const inputTensor = new ort.Tensor(
+        "float32",
+        chw,
+        [1, 3, height, width]
+    );
+
+    const feeds = {};
+    feeds[session.inputNames[0]] = inputTensor;
+
+    const result = await session.run(feeds);
+    const output = result[session.outputNames[0]];
+
+    const outHeight = output.dims[2];
+    const outWidth = output.dims[3];
+
+    const count = outWidth * outHeight;
+    const pixels = new Uint8ClampedArray(count * 4);
+
+    for (let i = 0; i < count; i++) {
+        pixels[i * 4] =
+            Math.round(Math.max(0, Math.min(1, output.data[i])) * 255);
+
+        pixels[i * 4 + 1] =
+            Math.round(Math.max(0, Math.min(1, output.data[count + i])) * 255);
+
+        pixels[i * 4 + 2] =
+            Math.round(Math.max(0, Math.min(1, output.data[count * 2 + i])) * 255);
+
+        pixels[i * 4 + 3] = 255;
+    }
+
+    const resultCanvas = makeCanvas(outWidth, outHeight);
+
+    resultCanvas.getContext("2d").putImageData(
+        new ImageData(pixels, outWidth, outHeight),
+        0,
+        0
+    );
+
+    return resultCanvas;
 }
 
-async function processImage(file){
-status("PROCESSING IMAGE","Reading image...");
-const url=URL.createObjectURL(file);
-const img=new Image();
+/* UPSCALE COMPLETE IMAGE */
 
-try{
-img.src=url;
-await new Promise((resolve,reject)=>{
-img.onload=resolve;
-img.onerror=()=>reject(new Error("Image could not be loaded."));
+async function aiUpscale(source, onProgress) {
+    const width = source.width;
+    const height = source.height;
+
+    const output = makeCanvas(width * 4, height * 4);
+    const ctx = output.getContext("2d");
+
+    const columns = Math.ceil(width / TILE_SIZE);
+    const rows = Math.ceil(height / TILE_SIZE);
+    const total = columns * rows;
+
+    let completed = 0;
+
+    for (let y = 0; y < height; y += TILE_SIZE) {
+        for (let x = 0; x < width; x += TILE_SIZE) {
+
+            const tileWidth = Math.min(TILE_SIZE, width - x);
+            const tileHeight = Math.min(TILE_SIZE, height - y);
+
+            const tile = makeCanvas(tileWidth, tileHeight);
+
+            tile.getContext("2d").drawImage(
+                source,
+                x, y, tileWidth, tileHeight,
+                0, 0, tileWidth, tileHeight
+            );
+
+            const enhanced = await enhanceTile(tile);
+
+            ctx.drawImage(
+                enhanced,
+                x * 4,
+                y * 4,
+                tileWidth * 4,
+                tileHeight * 4
+            );
+
+            completed++;
+
+            if (onProgress) {
+                onProgress(completed / total * 100);
+            }
+
+            await new Promise(resolve => setTimeout(resolve, 0));
+        }
+    }
+
+    return output;
+}
+
+/* IMAGE AI */
+
+async function processImage(file) {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+
+    try {
+        status("READING PHOTO", "Preparing image for AI.");
+
+        image.src = url;
+
+        await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = () =>
+                reject(new Error("Image could not be opened."));
+        });
+
+        const shrink = Math.min(
+            1,
+            IMAGE_MAX_SIDE / Math.max(image.naturalWidth, image.naturalHeight)
+        );
+
+        const width = Math.max(1, Math.round(image.naturalWidth * shrink));
+        const height = Math.max(1, Math.round(image.naturalHeight * shrink));
+
+        const source = makeCanvas(width, height);
+
+        source.getContext("2d").drawImage(
+            image,
+            0, 0, width, height
+        );
+
+        const enhanced = await aiUpscale(
+            source,
+            percent => status(
+                "AI PHOTO ENHANCEMENT",
+                "Real-ESRGAN is enhancing image details.",
+                percent
+            )
+        );
+
+        const finalMax = Math.min(
+            resolution,
+            Math.max(width, height) * 4
+        );
+
+        const scale = finalMax / Math.max(enhanced.width, enhanced.height);
+
+        const finalCanvas = makeCanvas(
+            Math.max(1, Math.round(enhanced.width * scale)),
+            Math.max(1, Math.round(enhanced.height * scale))
+        );
+
+        finalCanvas.getContext("2d").drawImage(
+            enhanced,
+            0, 0,
+            finalCanvas.width,
+            finalCanvas.height
+        );
+
+        return await new Promise((resolve, reject) => {
+            finalCanvas.toBlob(blob => {
+                if (blob) resolve(blob);
+                else reject(new Error("Photo export failed."));
+            }, "image/png");
+        });
+
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
+
+/* LOAD VIDEO ENGINE */
+
+async function loadEngine() {
+    if (engine) return engine;
+    if (engineLoading) return engineLoading;
+
+    engineLoading = (async () => {
+        const instance = new FFmpeg();
+
+        status("LOADING VIDEO ENGINE", "Preparing video encoder.");
+
+        const base =
+            "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm";
+
+        const worker =
+            "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js";
+
+        const [workerURL, coreURL, wasmURL] = await Promise.all([
+            toBlobURL(worker, "text/javascript"),
+            toBlobURL(base + "/ffmpeg-core.js", "text/javascript"),
+            toBlobURL(base + "/ffmpeg-core.wasm", "application/wasm")
+        ]);
+
+        await instance.load({
+            classWorkerURL: workerURL,
+            coreURL,
+            wasmURL
+        });
+
+        engine = instance;
+        return instance;
+    })();
+
+    try {
+        return await engineLoading;
+    } finally {
+        engineLoading = null;
+    }
+}
+
+/* VIDEO FRAME SEEK */
+
+function seekVideo(video, time) {
+    return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+            reject(new Error("Video frame reading timed out."));
+        }, 10000);
+
+        video.addEventListener("seeked", () => {
+            clearTimeout(timer);
+            resolve();
+        }, { once: true });
+
+        video.currentTime = time;
+    });
+}
+
+/* VIDEO AI */
+
+async function processVideo(file) {
+    const video = document.createElement("video");
+    const url = URL.createObjectURL(file);
+
+    video.preload = "metadata";
+    video.muted = true;
+    video.src = url;
+
+    try {
+        await new Promise((resolve, reject) => {
+            video.onloadedmetadata = resolve;
+            video.onerror = () =>
+                reject(new Error("Video could not be opened."));
+        });
+
+        if (!video.videoWidth || !Number.isFinite(video.duration)) {
+            throw new Error("Invalid video.");
+        }
+
+        if (video.duration > VIDEO_MAX_SECONDS) {
+            throw new Error(
+                "For phone safety, AI video processing is currently limited to 3 seconds. Please trim your video."
+            );
+        }
+
+        const ff = await loadEngine();
+
+        const shrink = Math.min(
+            1,
+            VIDEO_MAX_SIDE / Math.max(video.videoWidth, video.videoHeight)
+        );
+
+        const width = Math.max(
+            2,
+            Math.round(video.videoWidth * shrink)
+        );
+
+        const height = Math.max(
+            2,
+            Math.round(video.videoHeight * shrink)
+        );
+
+        const frameCanvas = makeCanvas(width, height);
+        const ctx = frameCanvas.getContext("2d");
+
+        const total = Math.max(
+            1,
+            Math.ceil(video.duration * VIDEO_FPS)
+        );
+
+        const originalName = "azervision_original.mp4";
+        const outputName = "azervision_ai_video.mp4";
+
+        for (let i = 0; i < total; i++) {
+            const time = Math.min(
+                video.duration - 0.02,
+                i / VIDEO_FPS
+            );
+
+            await seekVideo(video, time);
+
+            ctx.drawImage(
+                video,
+                0, 0,
+                width, height
+            );
+
+            const enhanced = await aiUpscale(
+                frameCanvas,
+                percent => status(
+                    "AI VIDEO ENHANCEMENT",
+                    `Enhancing frame ${i + 1} of ${total}.`,
+                    ((i + percent / 100) / total) * 85
+                )
+            );
+
+            const blob = await new Promise((resolve, reject) => {
+                enhanced.toBlob(result => {
+                    if (result) resolve(result);
+                    else reject(new Error("Frame export failed."));
+                }, "image/png");
+            });
+
+            const bytes = new Uint8Array(
+                await blob.arrayBuffer()
+            );
+
+            await ff.writeFile(
+                `azframe${String(i).padStart(4, "0")}.png`,
+                bytes
+            );
+
+            await new Promise(resolve => setTimeout(resolve, 0));
+        }
+
+        status(
+            "BUILDING VIDEO",
+            "Combining AI frames with the original audio.",
+            88
+        );
+
+        await ff.writeFile(
+            originalName,
+            await fetchFile(file)
+        );
+
+        await ff.exec([
+            "-framerate", String(VIDEO_FPS),
+            "-i", "azframe%04d.png",
+            "-i", originalName,
+            "-map", "0:v:0",
+            "-map", "1:a?",
+            "-c:v", "libx264",
+            "-preset", "ultrafast",
+            "-crf", "22",
+            "-pix_fmt", "yuv420p",
+            "-r", String(VIDEO_FPS),
+            "-c:a", "aac",
+            "-b:a", "128k",
+            "-t", String(VIDEO_MAX_SECONDS),
+            "-shortest",
+            "-movflags", "+faststart",
+            outputName
+        ]);
+
+        status("EXPORTING VIDEO", "Preparing enhanced video.", 96);
+
+        const data = await ff.readFile(outputName);
+
+        for (let i = 0; i < total; i++) {
+            try {
+                await ff.deleteFile(
+                    `azframe${String(i).padStart(4, "0")}.png`
+                );
+            } catch (e) {}
+        }
+
+        try {
+            await ff.deleteFile(originalName);
+            await ff.deleteFile(outputName);
+        } catch (e) {}
+
+        return new Blob([data], {
+            type: "video/mp4"
+        });
+
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
+
+/* SHOW RESULT */
+
+function showResult(blob, type) {
+    clearResult();
+
+    resultURL = URL.createObjectURL(blob);
+
+    after.innerHTML = "";
+
+    const element = document.createElement(
+        type === "image" ? "img" : "video"
+    );
+
+    element.src = resultURL;
+
+    if (type === "video") {
+        element.controls = true;
+        element.playsInline = true;
+    }
+
+    after.appendChild(element);
+
+    downloadBtn.href = resultURL;
+
+    downloadBtn.download =
+        type === "image"
+            ? "AzerVision_AI_Enhanced.png"
+            : "AzerVision_AI_Enhanced.mp4";
+
+    downloadBtn.style.display = "block";
+
+    status(
+        "AI ENHANCEMENT COMPLETE",
+        "Your enhanced media is ready.",
+        100
+    );
+}
+
+/* MAIN PROCESS BUTTON */
+
+processBtn.addEventListener("click", async () => {
+    if (!currentFile || busy) return;
+
+    busy = true;
+    processBtn.disabled = true;
+    downloadBtn.style.display = "none";
+
+    $("progressFill").style.width = "0%";
+
+    try {
+        const result = mediaType === "image"
+            ? await processImage(currentFile)
+            : await processVideo(currentFile);
+
+        showResult(result, mediaType);
+
+    } catch (error) {
+        console.error(error);
+
+        status(
+            "PROCESSING FAILED",
+            error.message || "Something went wrong. Check your connection."
+        );
+
+    } finally {
+        busy = false;
+        processBtn.disabled = false;
+    }
 });
 
-const ratio=Math.min(resolution/Math.max(img.width,img.height),2);
-const canvas=document.createElement("canvas");
-canvas.width=Math.max(1,Math.round(img.width*ratio));
-canvas.height=Math.max(1,Math.round(img.height*ratio));
+/* COMPARISON SLIDER */
 
-const ctx=canvas.getContext("2d",{willReadFrequently:true});
-if(!ctx)throw new Error("Canvas unavailable.");
-
-const noise=val("noise");
-const sharp=val("sharp");
-const detail=val("detail");
-const recovery=val("recovery");
-const blur=val("blur");
-const dehalo=val("dehalo");
-const compression=val("compression");
-
-ctx.filter=`blur(${(noise*.7+compression*.2).toFixed(2)}px)`;
-ctx.drawImage(img,0,0,canvas.width,canvas.height);
-ctx.filter="none";
-
-const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
-const data=pixels.data;
-const original=new Uint8ClampedArray(data);
-const w=canvas.width;
-const h=canvas.height;
-const amount=Math.min(1.5,sharp*.7+detail*.4+recovery*.4);
-
-if(amount>0){
-for(let y=1;y<h-1;y++){
-for(let x=1;x<w-1;x++){
-const i=(y*w+x)*4;
-for(let c=0;c<3;c++){
-const neighbors=original[i-4+c]+original[i+4+c]+original[i-w*4+c]+original[i+w*4+c];
-data[i+c]=Math.max(0,Math.min(255,original[i+c]+(original[i+c]-neighbors/4)*amount));
-}
-}
-}
-}
-
-if(dehalo>0||blur>0){
-const strength=Math.min(.2,dehalo*.12+blur*.08);
-const copy=new Uint8ClampedArray(data);
-for(let y=1;y<h-1;y++){
-for(let x=1;x<w-1;x++){
-const i=(y*w+x)*4;
-for(let c=0;c<3;c++){
-const avg=(copy[i-4+c]+copy[i+4+c]+copy[i-w*4+c]+copy[i+w*4+c])/4;
-data[i+c]=copy[i+c]*(1-strength)+avg*strength;
-}
-}
-}
-}
-
-ctx.putImageData(pixels,0,0);
-
-return await new Promise((resolve,reject)=>{
-canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Image export failed.")),"image/png");
-});
-}finally{
-URL.revokeObjectURL(url);
-}
-}
-
-function filters(){
-const f=[];
-const noise=val("noise");
-const compression=val("compression");
-const sharp=val("sharp");
-const detail=val("detail");
-const recovery=val("recovery");
-const blur=val("blur");
-const dehalo=val("dehalo");
-
-if(noise>0){
-const n=(noise*3).toFixed(2);
-f.push(`hqdn3d=${n}:${n}:${(noise*1.5).toFixed(2)}:${(noise*1.5).toFixed(2)}`);
-}
-if(compression>0){
-const n=(compression*1.5).toFixed(2);
-f.push(`hqdn3d=${n}:${n}:1:1`);
-}
-const amount=Math.min(1.5,sharp*.7+detail*.4+recovery*.4);
-if(amount>.01)f.push(`unsharp=5:5:${amount.toFixed(2)}:5:5:0`);
-if(blur>0)f.push(`gblur=sigma=${(blur*.4).toFixed(2)}`);
-if(dehalo>0)f.push(`unsharp=5:5:${(-dehalo*.15).toFixed(2)}:5:5:0`);
-return f;
-}
-
-async function processVideo(file){
-const ff=await loadEngine();
-status("PREPARING VIDEO","Reading video information...");
-
-const metadataURL=URL.createObjectURL(file);
-const video=document.createElement("video");
-video.preload="metadata";
-video.src=metadataURL;
-
-try{
-await new Promise((resolve,reject)=>{
-video.onloadedmetadata=resolve;
-video.onerror=()=>reject(new Error("Video metadata could not be read."));
+$("compareRange").addEventListener("input", event => {
+    afterLayer.style.width = event.target.value + "%";
 });
 
-const w=video.videoWidth;
-const h=video.videoHeight;
-if(!w||!h)throw new Error("Invalid video dimensions.");
+/* PRESETS */
 
-const ext=(file.name.split(".").pop()||"mp4").toLowerCase();
-const safe=/^[a-z0-9]{1,8}$/.test(ext)?ext:"mp4";
-const source="azervision_input."+safe;
-const output="azervision_output.mp4";
+const presets = {
+    CC: [
+        ["Clean CC", "Clean and balanced color correction."],
+        ["Soft CC", "Soft tones for a smooth visual look."],
+        ["Dark CC", "Deep shadows and a darker mood."],
+        ["Bright CC", "A brighter and clearer color style."],
+        ["Natural CC", "Natural-looking color correction."],
+        ["Cinematic CC", "Cinematic contrast and tone."],
+        ["Warm CC", "Warm color atmosphere."],
+        ["Cold CC", "Cool-toned color atmosphere."],
+        ["Contrast CC", "Stronger contrast and definition."],
+        ["Vintage CC", "A classic vintage-inspired look."],
+        ["Moody CC", "A moody and atmospheric color style."],
+        ["Sharp CC", "Crisp-looking color correction."]
+    ],
 
-status("PREPARING VIDEO","Loading file into the engine...");
-await ff.writeFile(source,await fetchFile(file));
+    EFFECTS: [
+        ["Glow Effects", "Glow effect preset collection."],
+        ["Flash Effects", "Flash transition and effect collection."],
+        ["Blur Effects", "Blur effect preset collection."],
+        ["Motion Effects", "Motion-based editing effects."],
+        ["Light Effects", "Light and glow visual effects."],
+        ["Zoom Effects", "Zoom-style editing effects."],
+        ["RGB Effects", "RGB-inspired visual effects."],
+        ["Overlay Effects", "Overlay effect collection."],
+        ["Velocity Effects", "Velocity editing effect collection."],
+        ["Transition Effects", "Transition preset collection."],
+        ["Glitch Effects", "Glitch-inspired visual effects."],
+        ["Focus Effects", "Focus and depth-style effects."]
+    ],
 
-const scale=Math.min(resolution/Math.max(w,h),3840/Math.max(w,h));
-const tw=Math.max(2,Math.round(w*scale/2)*2);
-const th=Math.max(2,Math.round(h*scale/2)*2);
+    SHAKE: [
+        ["Smooth Shake", "Smooth movement shake presets."],
+        ["Velocity Shake", "Shake presets for velocity edits."],
+        ["Impact Shake", "Stronger impact-style shake."],
+        ["Beat Shake", "Beat-synced shake collection."],
+        ["Soft Shake", "Subtle camera movement."],
+        ["Fast Shake", "Quick movement shake presets."],
+        ["Rotation Shake", "Rotation-based shake presets."],
+        ["Zoom Shake", "Zoom movement shake presets."],
+        ["3D Shake", "3D-style movement presets."],
+        ["Mini Shake", "Light and subtle shake."],
+        ["Dynamic Shake", "Dynamic movement collection."],
+        ["Custom Shake", "Custom shake preset collection."]
+    ],
 
-const vf=filters();
-vf.push(`scale=${tw}:${th}:flags=lanczos`);
-
-const speed=val("speed");
-const preset=speed>=.75?"ultrafast":speed>=.45?"veryfast":speed>=.2?"faster":"fast";
-
-status("PROCESSING VIDEO","Applying your settings. Keep this page open.",0);
-
-await ff.exec([
-"-i",source,
-"-map","0:v:0",
-"-map","0:a?",
-"-vf",vf.join(","),
-"-c:v","libx264",
-"-preset",preset,
-"-crf","20",
-"-pix_fmt","yuv420p",
-"-c:a","aac",
-"-b:a","192k",
-"-movflags","+faststart",
-output
-]);
-
-status("EXPORTING VIDEO","Preparing download...");
-const data=await ff.readFile(output);
-const blob=new Blob([data],{type:"video/mp4"});
-
-try{
-await ff.deleteFile(source);
-await ff.deleteFile(output);
-}catch(e){console.warn(e);}
-
-return blob;
-}finally{
-URL.revokeObjectURL(metadataURL);
-}
-}
-
-function showResult(blob,type){
-clearResult();
-resultURL=URL.createObjectURL(blob);
-
-after.innerHTML="";
-const el=document.createElement(type==="image"?"img":"video");
-el.src=resultURL;
-if(type==="video"){
-el.controls=true;
-el.playsInline=true;
-}
-after.appendChild(el);
-
-downloadBtn.href=resultURL;
-downloadBtn.download=type==="image"?"AzerVision_Enhanced.png":"AzerVision_Enhanced.mp4";
-downloadBtn.style.display="block";
-
-status("PROCESSING COMPLETE","Your enhanced media is ready to download.",100);
-}
-
-processBtn.addEventListener("click",async()=>{
-if(!currentFile||busy)return;
-
-busy=true;
-processBtn.disabled=true;
-downloadBtn.style.display="none";
-$("progressFill").style.width="0%";
-
-try{
-const result=mediaType==="image"
-?await processImage(currentFile)
-:await processVideo(currentFile);
-showResult(result,mediaType);
-}catch(error){
-console.error(error);
-status("PROCESSING FAILED",error.message+" Try a smaller file or another format.");
-}finally{
-busy=false;
-processBtn.disabled=false;
-}
-});
-
-$("compareRange").addEventListener("input",e=>{
-afterLayer.style.width=e.target.value+"%";
-});
-
-const presets={
-CC:[
-["Clean CC","Clean and balanced color correction."],
-["Soft CC","Soft tones for a smooth visual look."],
-["Dark CC","Deep shadows and a darker mood."],
-["Bright CC","A brighter and clearer color style."],
-["Natural CC","Natural-looking color correction."],
-["Cinematic CC","Cinematic contrast and tone."],
-["Warm CC","Warm color atmosphere."],
-["Cold CC","Cool-toned color atmosphere."],
-["Contrast CC","Stronger contrast and definition."],
-["Vintage CC","A classic vintage-inspired look."],
-["Moody CC","A moody and atmospheric color style."],
-["Sharp CC","Crisp-looking color correction."]
-],
-EFFECTS:[
-["Glow Effects","Glow effect preset collection."],
-["Flash Effects","Flash transition and effect collection."],
-["Blur Effects","Blur effect preset collection."],
-["Motion Effects","Motion-based editing effects."],
-["Light Effects","Light and glow visual effects."],
-["Zoom Effects","Zoom-style editing effects."],
-["RGB Effects","RGB-inspired visual effects."],
-["Overlay Effects","Overlay effect collection."],
-["Velocity Effects","Velocity editing effect collection."],
-["Transition Effects","Transition preset collection."],
-["Glitch Effects","Glitch-inspired visual effects."],
-["Focus Effects","Focus and depth-style effects."]
-],
-SHAKE:[
-["Smooth Shake","Smooth movement shake presets."],
-["Velocity Shake","Shake presets for velocity edits."],
-["Impact Shake","Stronger impact-style shake."],
-["Beat Shake","Beat-synced shake collection."],
-["Soft Shake","Subtle camera movement."],
-["Fast Shake","Quick movement shake presets."],
-["Rotation Shake","Rotation-based shake presets."],
-["Zoom Shake","Zoom movement shake presets."],
-["3D Shake","3D-style movement presets."],
-["Mini Shake","Light and subtle shake."],
-["Dynamic Shake","Dynamic movement collection."],
-["Custom Shake","Custom shake preset collection."]
-],
-COLORING:[
-["Cinematic Color","Cinematic color preset collection."],
-["Natural Color","Natural color tones."],
-["Warm Coloring","Warm visual color style."],
-["Cold Coloring","Cool visual color style."],
-["Dark Coloring","Dark cinematic color style."],
-["Bright Coloring","Bright color preset collection."],
-["Vintage Coloring","Vintage-inspired colors."],
-["Soft Coloring","Soft color atmosphere."],
-["High Contrast","High-contrast color style."],
-["Muted Coloring","Muted color tones."],
-["Golden Coloring","Golden color atmosphere."],
-["Monochrome","Monochrome color preset collection."]
-]
+    COLORING: [
+        ["Cinematic Color", "Cinematic color preset collection."],
+        ["Natural Color", "Natural color tones."],
+        ["Warm Coloring", "Warm visual color style."],
+        ["Cold Coloring", "Cool visual color style."],
+        ["Dark Coloring", "Dark cinematic color style."],
+        ["Bright Coloring", "Bright color preset collection."],
+        ["Vintage Coloring", "Vintage-inspired colors."],
+        ["Soft Coloring", "Soft color atmosphere."],
+        ["High Contrast", "High-contrast color style."],
+        ["Muted Coloring", "Muted color tones."],
+        ["Golden Coloring", "Golden color atmosphere."],
+        ["Monochrome", "Monochrome color preset collection."]
+    ]
 };
 
-function renderPresets(category){
-const grid=$("presetGrid");
-grid.innerHTML="";
-presets[category].forEach((item,index)=>{
-const card=document.createElement("article");
-card.className="preset-card";
+function renderPresets(category) {
+    const grid = $("presetGrid");
+    grid.innerHTML = "";
 
-const preview=document.createElement("div");
-preview.className="preview";
-preview.textContent="PREVIEW "+String(index+1).padStart(2,"0");
+    presets[category].forEach((item, index) => {
+        const card = document.createElement("article");
+        card.className = "preset-card";
 
-const title=document.createElement("h3");
-title.textContent=item[0];
+        const preview = document.createElement("div");
+        preview.className = "preview";
+        preview.textContent =
+            "PREVIEW " + String(index + 1).padStart(2, "0");
 
-const desc=document.createElement("p");
-desc.textContent=item[1];
+        const title = document.createElement("h3");
+        title.textContent = item[0];
 
-const button=document.createElement("button");
-button.className="download";
-button.textContent="FILE COMING SOON";
-button.disabled=true;
+        const desc = document.createElement("p");
+        desc.textContent = item[1];
 
-card.append(preview,title,desc,button);
-grid.appendChild(card);
-});
+        const button = document.createElement("button");
+        button.className = "download";
+        button.textContent = "FILE COMING SOON";
+        button.disabled = true;
+
+        card.append(preview, title, desc, button);
+        grid.appendChild(card);
+    });
 }
 
-document.querySelectorAll(".category-tab").forEach(tab=>{
-tab.addEventListener("click",()=>{
-document.querySelectorAll(".category-tab").forEach(x=>x.classList.remove("active"));
-tab.classList.add("active");
-renderPresets(tab.dataset.category);
-});
+document.querySelectorAll(".category-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+        document.querySelectorAll(".category-tab").forEach(x =>
+            x.classList.remove("active")
+        );
+
+        tab.classList.add("active");
+        renderPresets(tab.dataset.category);
+    });
 });
 
 renderPresets("CC");
-</script>
-</body>
-</html>
+
+      </script>
