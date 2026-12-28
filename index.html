@@ -686,43 +686,73 @@ async function aiUpscale(source, onProgress) {
     return output;
 }
 
-/* IMAGE AI */
+/* IMAGE AI - FIXED */
 
 async function processImage(file) {
-    const url = URL.createObjectURL(file);
-    const image = new Image();
+    let bitmap = null;
 
     try {
-        status("READING PHOTO", "Preparing image for AI.");
+        status("READING PHOTO", "Opening your image...");
 
-        image.src = url;
+        if (!file || !file.type.startsWith("image/")) {
+            throw new Error("Please select a valid image file.");
+        }
 
-        await new Promise((resolve, reject) => {
-            image.onload = resolve;
-            image.onerror = () =>
-                reject(new Error("Image could not be opened."));
-        });
+        // Modern browser image decoder
+        try {
+            bitmap = await createImageBitmap(file);
+        } catch (decodeError) {
+            // Fallback image loader
+            const url = URL.createObjectURL(file);
+
+            try {
+                const image = new Image();
+
+                await new Promise((resolve, reject) => {
+                    image.onload = resolve;
+                    image.onerror = () =>
+                        reject(new Error("Image format is not supported."));
+                    image.src = url;
+                });
+
+                bitmap = image;
+            } finally {
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        const originalWidth = bitmap.width || bitmap.naturalWidth;
+        const originalHeight = bitmap.height || bitmap.naturalHeight;
+
+        if (!originalWidth || !originalHeight) {
+            throw new Error("Image dimensions could not be read.");
+        }
 
         const shrink = Math.min(
             1,
-            IMAGE_MAX_SIDE / Math.max(image.naturalWidth, image.naturalHeight)
+            IMAGE_MAX_SIDE / Math.max(originalWidth, originalHeight)
         );
 
-        const width = Math.max(1, Math.round(image.naturalWidth * shrink));
-        const height = Math.max(1, Math.round(image.naturalHeight * shrink));
+        const width = Math.max(1, Math.round(originalWidth * shrink));
+        const height = Math.max(1, Math.round(originalHeight * shrink));
 
         const source = makeCanvas(width, height);
+        const sourceContext = source.getContext("2d");
 
-        source.getContext("2d").drawImage(
-            image,
-            0, 0, width, height
-        );
+        if (!sourceContext) {
+            throw new Error("Could not prepare image canvas.");
+        }
+
+        sourceContext.drawImage(bitmap, 0, 0, width, height);
+
+        status("AI MODEL", "Preparing Real-ESRGAN...");
 
         const enhanced = await aiUpscale(
             source,
             percent => status(
                 "AI PHOTO ENHANCEMENT",
-                "Real-ESRGAN is enhancing image details.",
+                "AI is improving image details: " +
+                Math.round(percent) + "%",
                 percent
             )
         );
@@ -732,29 +762,42 @@ async function processImage(file) {
             Math.max(width, height) * 4
         );
 
-        const scale = finalMax / Math.max(enhanced.width, enhanced.height);
+        const scale = finalMax /
+            Math.max(enhanced.width, enhanced.height);
 
         const finalCanvas = makeCanvas(
             Math.max(1, Math.round(enhanced.width * scale)),
             Math.max(1, Math.round(enhanced.height * scale))
         );
 
-        finalCanvas.getContext("2d").drawImage(
+        const finalContext = finalCanvas.getContext("2d");
+
+        if (!finalContext) {
+            throw new Error("Could not prepare output image.");
+        }
+
+        finalContext.drawImage(
             enhanced,
-            0, 0,
+            0,
+            0,
             finalCanvas.width,
             finalCanvas.height
         );
 
         return await new Promise((resolve, reject) => {
             finalCanvas.toBlob(blob => {
-                if (blob) resolve(blob);
-                else reject(new Error("Photo export failed."));
+                if (blob) {
+                    resolve(blob);
+                } else {
+                    reject(new Error("Could not export enhanced image."));
+                }
             }, "image/png");
         });
 
     } finally {
-        URL.revokeObjectURL(url);
+        if (bitmap && typeof bitmap.close === "function") {
+            bitmap.close();
+        }
     }
 }
 
