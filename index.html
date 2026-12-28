@@ -338,146 +338,739 @@ footer{text-align:center;color:#666;font-size:11px;padding:25px}
   </section>
 </main>
 
-<footer>© 2026 AzerVision · All features free</footer>
+<footer>© 2026 AzerVision · All features free
+We value privacy.</footer>
 
-<script>
-// MAIN TABS
-document.querySelectorAll(".main-tab").forEach(tab=>{
-  tab.addEventListener("click",()=>{
-    document.querySelectorAll(".main-tab").forEach(x=>x.classList.remove("active"));
-    document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
-    tab.classList.add("active");
-    document.getElementById(tab.dataset.view).classList.add("active");
+
+<script type="module">
+import { FFmpeg } from "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js";
+import { fetchFile, toBlobURL } from "https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js";
+
+// ======================================
+// AZERVISION - REAL PROCESSING ENGINE
+// ======================================
+
+const $ = id => document.getElementById(id);
+
+let ffmpeg = null;
+let loading = false;
+let currentFile = null;
+let mediaType = null;
+let mediaURL = null;
+let resultURL = null;
+let busy = false;
+
+let selectedResolution = 1080;
+
+const fileInput = $("fileInput");
+const processBtn = $("processBtn");
+const status = $("status");
+const statusTitle = $("statusTitle");
+const statusText = $("statusText");
+const fileInfo = $("fileInfo");
+
+const beforeMedia = $("beforeMedia");
+const afterMedia = $("afterMedia");
+const afterLayer = $("afterLayer");
+
+const downloadBtn = document.createElement("a");
+
+downloadBtn.className = "process";
+downloadBtn.style.cssText = `
+display:none;
+text-align:center;
+text-decoration:none;
+margin-top:12px;
+`;
+downloadBtn.textContent = "DOWNLOAD ENHANCED MEDIA";
+
+processBtn.after(downloadBtn);
+
+// ======================================
+// SETTINGS
+// ======================================
+
+const settingInputs = {};
+
+document.querySelectorAll(".setting").forEach(setting => {
+  const name = setting.querySelector("label").textContent.trim();
+  const input = setting.querySelector("input");
+
+  settingInputs[name] = input;
+
+  input.addEventListener("input", () => {
+    setting.querySelector("output").textContent =
+      input.value + "%";
   });
 });
 
-// MEDIA UPLOAD: IMAGE + VIDEO
-const fileInput=document.getElementById("fileInput");
-const fileInfo=document.getElementById("fileInfo");
-const originalImage=document.getElementById("originalImage");
-const originalVideo=document.getElementById("originalVideo");
-const processBtn=document.getElementById("processBtn");
+function getValue(name) {
+  return Number(settingInputs[name]?.value ?? 0) / 100;
+}
 
-let mediaURL=null;
-let mediaType=null;
+// ======================================
+// TABS
+// ======================================
 
-function makeComparisonMedia(type,url){
-  const before=document.getElementById("beforeMedia");
-  const after=document.getElementById("afterMedia");
+document.querySelectorAll(".main-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".main-tab").forEach(x =>
+      x.classList.remove("active")
+    );
 
-  before.innerHTML="";
-  after.innerHTML="";
+    document.querySelectorAll(".view").forEach(x =>
+      x.classList.remove("active")
+    );
 
-  let first,second;
+    tab.classList.add("active");
+    $(tab.dataset.view).classList.add("active");
+  });
+});
 
-  if(type==="image"){
-    first=document.createElement("img");
-    second=document.createElement("img");
-  }else{
-    first=document.createElement("video");
-    second=document.createElement("video");
-    first.muted=true;
-    second.muted=true;
-    first.playsInline=true;
-    second.playsInline=true;
+// ======================================
+// STATUS
+// ======================================
+
+function setStatus(title, message) {
+  status.style.display = "block";
+  statusTitle.textContent = title;
+  statusText.textContent = message;
+}
+
+function progress(percent) {
+  const value = Math.max(0, Math.min(100, Math.round(percent)));
+
+  setStatus(
+    "PROCESSING · " + value + "%",
+    value === 100
+      ? "Finishing your media..."
+      : "AzerVision is processing your file."
+  );
+}
+
+// ======================================
+// RESOLUTION
+// ======================================
+
+document.querySelectorAll(".resolution").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".resolution").forEach(x =>
+      x.classList.remove("active")
+    );
+
+    button.classList.add("active");
+
+    const values = {
+      "1080P": 1080,
+      "1440P": 1440,
+      "2K": 2048,
+      "4K": 3840
+    };
+
+    selectedResolution = values[button.textContent.trim()];
+  });
+});
+
+// ======================================
+// CLEANUP
+// ======================================
+
+function clearResult() {
+  downloadBtn.style.display = "none";
+  downloadBtn.removeAttribute("href");
+
+  if (resultURL) {
+    URL.revokeObjectURL(resultURL);
+    resultURL = null;
+  }
+}
+
+function cleanFFmpeg() {
+  if (!ffmpeg) return;
+
+  try {
+    ffmpeg.terminate();
+  } catch (e) {
+    console.warn(e);
   }
 
-  first.src=url;
-  second.src=url;
-  before.appendChild(first);
-  after.appendChild(second);
+  ffmpeg = null;
+}
 
-  const comparison=document.getElementById("comparison");
-  const range=document.getElementById("compareRange");
+// ======================================
+// MEDIA PREVIEW
+// ======================================
 
-  range.value=50;
-  document.getElementById("afterLayer").style.width="50%";
+function makeComparison(type, url) {
+  beforeMedia.innerHTML = "";
+  afterMedia.innerHTML = "";
 
-  if(type==="video"){
-    first.addEventListener("loadedmetadata",()=>{
-      second.currentTime=first.currentTime;
-    });
-    first.addEventListener("timeupdate",()=>{
-      if(Math.abs(second.currentTime-first.currentTime)>.15){
-        second.currentTime=first.currentTime;
+  let first;
+  let second;
+
+  if (type === "image") {
+    first = document.createElement("img");
+    second = document.createElement("img");
+  } else {
+    first = document.createElement("video");
+    second = document.createElement("video");
+
+    first.controls = true;
+    second.controls = true;
+
+    first.muted = true;
+    second.muted = true;
+
+    first.playsInline = true;
+    second.playsInline = true;
+  }
+
+  first.src = url;
+  second.src = url;
+
+  beforeMedia.appendChild(first);
+  afterMedia.appendChild(second);
+
+  $("compareRange").value = 50;
+  afterLayer.style.width = "50%";
+
+  if (type === "video") {
+    first.addEventListener("timeupdate", () => {
+      if (
+        Math.abs(second.currentTime - first.currentTime) > 0.25 &&
+        !second.seeking
+      ) {
+        second.currentTime = first.currentTime;
       }
+    });
+
+    first.addEventListener("play", () => {
+      second.play().catch(() => {});
+    });
+
+    first.addEventListener("pause", () => {
+      second.pause();
     });
   }
 }
 
-fileInput.addEventListener("change",()=>{
-  const file=fileInput.files[0];
-  if(!file)return;
+// ======================================
+// UPLOAD
+// ======================================
 
-  if(mediaURL)URL.revokeObjectURL(mediaURL);
-  mediaURL=URL.createObjectURL(file);
+fileInput.addEventListener("change", () => {
+  const file = fileInput.files[0];
 
-  const isImage=file.type.startsWith("image/");
-  const isVideo=file.type.startsWith("video/");
+  if (!file) return;
 
-  if(!isImage&&!isVideo){
-    alert("Please select a valid image or video.");
+  const image = file.type.startsWith("image/");
+  const video = file.type.startsWith("video/");
+
+  if (!image && !video) {
+    alert("Unsupported media format.");
+    fileInput.value = "";
     return;
   }
 
-  mediaType=isImage?"image":"video";
+  if (mediaURL) URL.revokeObjectURL(mediaURL);
 
-  originalImage.style.display="none";
-  originalVideo.style.display="none";
+  clearResult();
 
-  if(isImage){
-    originalImage.src=mediaURL;
-    originalImage.style.display="block";
-  }else{
-    originalVideo.src=mediaURL;
-    originalVideo.style.display="block";
+  currentFile = file;
+  mediaType = image ? "image" : "video";
+  mediaURL = URL.createObjectURL(file);
+
+  $("originalImage").style.display = "none";
+  $("originalVideo").style.display = "none";
+
+  if (image) {
+    $("originalImage").src = mediaURL;
+    $("originalImage").style.display = "block";
+  } else {
+    $("originalVideo").src = mediaURL;
+    $("originalVideo").style.display = "block";
   }
 
-  fileInfo.style.display="block";
-  fileInfo.textContent=file.name+" · "+(file.size/1048576).toFixed(2)+" MB";
+  fileInfo.style.display = "block";
+  fileInfo.textContent =
+    file.name + " · " +
+    (file.size / 1048576).toFixed(2) + " MB";
 
-  processBtn.style.display="block";
-  processBtn.textContent=isImage?"PROCESS IMAGE":"PROCESS VIDEO";
-  document.getElementById("status").style.display="none";
+  processBtn.style.display = "block";
+  processBtn.disabled = false;
+  processBtn.textContent = image
+    ? "PROCESS IMAGE"
+    : "PROCESS VIDEO";
 
-  makeComparisonMedia(mediaType,mediaURL);
+  status.style.display = "none";
+
+  makeComparison(mediaType, mediaURL);
 });
 
-// PROCESS BUTTON
-processBtn.addEventListener("click",()=>{
-  if(!fileInput.files.length)return;
+// ======================================
+// LOAD FFMPEG
+// ======================================
 
-  const status=document.getElementById("status");
-  status.style.display="block";
+async function loadEngine() {
+  if (ffmpeg) return;
 
-  document.getElementById("statusTitle").textContent="PROCESSING ENGINE NOT CONNECTED";
-  document.getElementById("statusText").textContent=
-    "Your media is uploaded and ready. Real AI enhancement and export require a connected processing engine. This preview does not apply fake enhancement.";
+  if (loading) {
+    throw new Error("Engine is already loading.");
+  }
+
+  loading = true;
+
+  try {
+    setStatus(
+      "LOADING ENGINE",
+      "Downloading the free processing engine. First use may take longer."
+    );
+
+    const engine = new FFmpeg();
+
+    engine.on("progress", ({ progress: p }) => {
+      progress(p * 100);
+    });
+
+    const base =
+      "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm";
+
+    await engine.load({
+      coreURL: await toBlobURL(
+        base + "/ffmpeg-core.js",
+        "text/javascript"
+      ),
+      wasmURL: await toBlobURL(
+        base + "/ffmpeg-core.wasm",
+        "application/wasm"
+      )
+    });
+
+    ffmpeg = engine;
+
+  } finally {
+    loading = false;
+  }
+}
+
+// ======================================
+// IMAGE PROCESSING
+// ======================================
+
+async function processImage(file) {
+  setStatus(
+    "PROCESSING IMAGE",
+    "Applying your selected image settings..."
+  );
+
+  const sourceURL = URL.createObjectURL(file);
+  const image = new Image();
+
+  try {
+    image.src = sourceURL;
+
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = reject;
+    });
+
+    const ratio =
+      selectedResolution /
+      Math.max(image.width, image.height);
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = Math.max(1, Math.round(image.width * ratio));
+    canvas.height = Math.max(1, Math.round(image.height * ratio));
+
+    const ctx = canvas.getContext("2d", {
+      willReadFrequently: true
+    });
+
+    if (!ctx) throw new Error("Canvas is not supported.");
+
+    const noise = getValue("Noise Reduction");
+    const sharp = getValue("Sharpness");
+    const detail = getValue("Detail Recovery");
+    const blur = getValue("AntiAliased Blur");
+    const dehalo = getValue("Dehalo");
+    const compression = getValue("Revert Compression");
+    const recovery = getValue("Recover Original Details");
+
+    // Noise reduction and compression cleanup approximation.
+    const smoothing = noise * 0.65 + compression * 0.25;
+
+    ctx.filter = smoothing > 0
+      ? `blur(${smoothing}px)`
+      : "none";
+
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    ctx.filter = "none";
+
+    const pixels = ctx.getImageData(
+      0, 0, canvas.width, canvas.height
+    );
+
+    const data = pixels.data;
+    const original = new Uint8ClampedArray(data);
+
+    // Sharpness, detail recovery and original-detail enhancement.
+    const amount = Math.min(
+      1.5,
+      sharp * 0.7 +
+      detail * 0.4 +
+      recovery * 0.4
+    );
+
+    if (amount > 0) {
+      for (let y = 1; y < canvas.height - 1; y++) {
+        for (let x = 1; x < canvas.width - 1; x++) {
+          const i = (y * canvas.width + x) * 4;
+
+          for (let c = 0; c < 3; c++) {
+            const center = original[i + c];
+
+            const neighbors =
+              original[i - 4 + c] +
+              original[i + 4 + c] +
+              original[i - canvas.width * 4 + c] +
+              original[i + canvas.width * 4 + c];
+
+            const difference = center - neighbors / 4;
+
+            data[i + c] = Math.max(
+              0,
+              Math.min(
+                255,
+                center + difference * amount
+              )
+            );
+          }
+        }
+      }
+    }
+
+    // Gentle halo suppression approximation.
+    if (dehalo > 0) {
+      const strength = dehalo * 0.12;
+
+      for (let y = 1; y < canvas.height - 1; y++) {
+        for (let x = 1; x < canvas.width - 1; x++) {
+          const i = (y * canvas.width + x) * 4;
+
+          for (let c = 0; c < 3; c++) {
+            const center = data[i + c];
+            const neighbors = (
+              data[i - 4 + c] +
+              data[i + 4 + c] +
+              data[i - canvas.width * 4 + c] +
+              data[i + canvas.width * 4 + c]
+            ) / 4;
+
+            data[i + c] = center * (1 - strength) +
+              neighbors * strength;
+          }
+        }
+      }
+    }
+
+    ctx.putImageData(pixels, 0, 0);
+
+    const result = await new Promise(resolve => {
+      canvas.toBlob(resolve, "image/png");
+    });
+
+    if (!result) throw new Error("Image export failed.");
+
+    return result;
+
+  } finally {
+    URL.revokeObjectURL(sourceURL);
+  }
+}
+
+// ======================================
+// VIDEO FILTER GENERATOR
+// ======================================
+
+function createVideoFilters() {
+  const sharp = getValue("Sharpness");
+  const noise = getValue("Noise Reduction");
+  const detail = getValue("Detail Recovery");
+  const blur = getValue("AntiAliased Blur");
+  const dehalo = getValue("Dehalo");
+  const compression = getValue("Revert Compression");
+  const recovery = getValue("Recover Original Details");
+
+  const filters = [];
+
+  // Noise Reduction
+  if (noise > 0) {
+    const strength = (noise * 4).toFixed(2);
+
+    filters.push(
+      `hqdn3d=${strength}:${strength}:${strength * 0.5}:${strength * 0.5}`
+    );
+  }
+
+  // Compression artifact reduction approximation.
+  if (compression > 0) {
+    const strength = compression * 2;
+
+    filters.push(
+      `hqdn3d=${strength.toFixed(2)}:${strength.toFixed(2)}:1:1`
+    );
+  }
+
+  // Sharpness and detail recovery.
+  const sharpen = Math.min(
+    1.5,
+    sharp * 0.8 +
+    detail * 0.45 +
+    recovery * 0.4
+  );
+
+  if (sharpen > 0.01) {
+    filters.push(
+      `unsharp=5:5:${sharpen.toFixed(2)}:5:5:0`
+    );
+  }
+
+  // AntiAliased Blur.
+  if (blur > 0) {
+    filters.push(
+      `gblur=sigma=${(blur * 0.45).toFixed(2)}`
+    );
+  }
+
+  // Dehalo approximation: subtle smoothing.
+  if (dehalo > 0) {
+    filters.push(
+      `gblur=sigma=${(dehalo * 0.12).toFixed(2)}`
+    );
+  }
+
+  return filters;
+}
+
+// ======================================
+// VIDEO PROCESSING
+// ======================================
+
+async function processVideo(file) {
+  await loadEngine();
+
+  setStatus(
+    "PREPARING VIDEO",
+    "Preparing your video and reading its dimensions..."
+  );
+
+  const metadataURL = URL.createObjectURL(file);
+  const video = document.createElement("video");
+
+  video.preload = "metadata";
+  video.src = metadataURL;
+
+  try {
+    await new Promise((resolve, reject) => {
+      video.onloadedmetadata = resolve;
+      video.onerror = () => reject(
+        new Error("Could not read video metadata.")
+      );
+    });
+
+    const width = video.videoWidth;
+    const height = video.videoHeight;
+
+    if (!width || !height) {
+      throw new Error("Invalid video dimensions.");
+    }
+
+    const inputExtension =
+      file.name.split(".").pop().toLowerCase();
+
+    const safeExtension =
+      /^[a-z0-9]{1,8}$/.test(inputExtension)
+        ? inputExtension
+        : "mp4";
+
+    const inputName = "azervision_input." + safeExtension;
+    const outputName = "azervision_output.mp4";
+
+    URL.revokeObjectURL(metadataURL);
+
+    setStatus(
+      "PREPARING VIDEO",
+      "Loading your video into the processing engine..."
+    );
+
+    await ffmpeg.writeFile(
+      inputName,
+      await fetchFile(file)
+    );
+
+    const filters = createVideoFilters();
+
+    // Resolution: preserve aspect ratio.
+    const scale = Math.min(
+      selectedResolution / Math.max(width, height),
+      3840 / Math.max(width, height)
+    );
+
+    const targetWidth = Math.max(
+      2,
+      Math.round(width * scale / 2) * 2
+    );
+
+    const targetHeight = Math.max(
+      2,
+      Math.round(height * scale / 2) * 2
+    );
+
+    filters.push(
+      `scale=${targetWidth}:${targetHeight}:flags=lanczos`
+    );
+
+    const speed = getValue("Upscaling Speed Up");
+
+    const encoderPreset =
+      speed >= 0.75 ? "ultrafast" :
+      speed >= 0.45 ? "veryfast" :
+      speed >= 0.20 ? "faster" :
+      "fast";
+
+    const command = [
+      "-i", inputName,
+      "-map", "0:v:0",
+      "-map", "0:a?",
+      "-vf", filters.join(","),
+      "-c:v", "libx264",
+      "-preset", encoderPreset,
+      "-crf", "20",
+      "-pix_fmt", "yuv420p",
+      "-c:a", "aac",
+      "-b:a", "192k",
+      "-movflags", "+faststart",
+      outputName
+    ];
+
+    setStatus(
+      "PROCESSING VIDEO",
+      "Applying your selected settings. Please keep this page open."
+    );
+
+    await ffmpeg.exec(command);
+
+    setStatus(
+      "EXPORTING VIDEO",
+      "Preparing your finished video..."
+    );
+
+    const output = await ffmpeg.readFile(outputName);
+
+    const result = new Blob([output], {
+      type: "video/mp4"
+    });
+
+    try {
+      await ffmpeg.deleteFile(inputName);
+      await ffmpeg.deleteFile(outputName);
+    } catch (e) {
+      console.warn("Temporary file cleanup:", e);
+    }
+
+    return result;
+
+  } finally {
+    URL.revokeObjectURL(metadataURL);
+  }
+}
+
+// ======================================
+// SHOW RESULT
+// ======================================
+
+function showResult(blob, type) {
+  clearResult();
+
+  resultURL = URL.createObjectURL(blob);
+
+  afterMedia.innerHTML = "";
+
+  const element = document.createElement(
+    type === "image" ? "img" : "video"
+  );
+
+  if (type === "video") {
+    element.controls = true;
+    element.playsInline = true;
+  }
+
+  element.src = resultURL;
+  afterMedia.appendChild(element);
+
+  downloadBtn.href = resultURL;
+
+  downloadBtn.download = type === "image"
+    ? "AzerVision_Enhanced.png"
+    : "AzerVision_Enhanced.mp4";
+
+  downloadBtn.style.display = "block";
+
+  setStatus(
+    "PROCESSING COMPLETE",
+    "Your processed media is ready to download."
+  );
+}
+
+// ======================================
+// MAIN PROCESS BUTTON
+// ======================================
+
+processBtn.addEventListener("click", async () => {
+  if (!currentFile || busy) return;
+
+  busy = true;
+  processBtn.disabled = true;
+  downloadBtn.style.display = "none";
+
+  try {
+    const result = mediaType === "image"
+      ? await processImage(currentFile)
+      : await processVideo(currentFile);
+
+    showResult(result, mediaType);
+
+  } catch (error) {
+    console.error("AzerVision error:", error);
+
+    setStatus(
+      "PROCESSING FAILED",
+      error.message +
+      " Try a smaller file or another supported video format."
+    );
+
+  } finally {
+    busy = false;
+    processBtn.disabled = false;
+  }
 });
 
-// SETTING SLIDERS
-document.querySelectorAll(".setting input").forEach(slider=>{
-  slider.addEventListener("input",()=>{
-    slider.nextElementSibling.textContent=slider.value+"%";
-  });
+// ======================================
+// BEFORE / AFTER
+// ======================================
+
+$("compareRange").addEventListener("input", event => {
+  afterLayer.style.width = event.target.value + "%";
 });
 
-// RESOLUTION BUTTONS
-document.querySelectorAll(".resolution").forEach(btn=>{
-  btn.addEventListener("click",()=>{
-    document.querySelectorAll(".resolution").forEach(x=>x.classList.remove("active"));
-    btn.classList.add("active");
-  });
-});
+// ======================================
+// PRESETS LIBRARY
+// ======================================
 
-// BEFORE / AFTER SLIDER
-document.getElementById("compareRange").addEventListener("input",e=>{
-  document.getElementById("afterLayer").style.width=e.target.value+"%";
-});
-
-// PRESETS
-const presets={
-CC:[
+const presets = {
+CC: [
 ["Clean CC","Clean and balanced color correction."],
 ["Soft CC","Soft tones for a smooth visual look."],
 ["Dark CC","Deep shadows and a darker mood."],
@@ -491,7 +1084,7 @@ CC:[
 ["Moody CC","A moody and atmospheric color style."],
 ["Sharp CC","Crisp-looking color correction."]
 ],
-EFFECTS:[
+EFFECTS: [
 ["Glow Effects","Glow effect preset collection."],
 ["Flash Effects","Flash transition and effect collection."],
 ["Blur Effects","Blur effect preset collection."],
@@ -505,7 +1098,7 @@ EFFECTS:[
 ["Glitch Effects","Glitch-inspired visual effects."],
 ["Focus Effects","Focus and depth-style effects."]
 ],
-SHAKE:[
+SHAKE: [
 ["Smooth Shake","Smooth movement shake presets."],
 ["Velocity Shake","Shake presets for velocity edits."],
 ["Impact Shake","Stronger impact-style shake."],
@@ -519,7 +1112,7 @@ SHAKE:[
 ["Dynamic Shake","Dynamic movement collection."],
 ["Custom Shake","Custom shake preset collection."]
 ],
-COLORING:[
+COLORING: [
 ["Cinematic Color","Cinematic color preset collection."],
 ["Natural Color","Natural color tones."],
 ["Warm Coloring","Warm visual color style."],
@@ -535,43 +1128,47 @@ COLORING:[
 ]
 };
 
-function renderPresets(category){
-  const grid=document.getElementById("presetGrid");
-  grid.innerHTML="";
+function renderPresets(category) {
+  const grid = $("presetGrid");
+  grid.innerHTML = "";
 
-  presets[category].forEach((item,index)=>{
-    const card=document.createElement("article");
-    card.className="preset-card";
+  presets[category].forEach((item, index) => {
+    const card = document.createElement("article");
+    card.className = "preset-card";
 
-    const preview=document.createElement("div");
-    preview.className="preview";
-    preview.textContent="PREVIEW "+String(index+1).padStart(2,"0");
+    const preview = document.createElement("div");
+    preview.className = "preview";
+    preview.textContent =
+      "PREVIEW " + String(index + 1).padStart(2, "0");
 
-    const title=document.createElement("h3");
-    title.textContent=item[0];
+    const title = document.createElement("h3");
+    title.textContent = item[0];
 
-    const description=document.createElement("p");
-    description.textContent=item[1];
+    const description = document.createElement("p");
+    description.textContent = item[1];
 
-    const download=document.createElement("button");
-    download.className="download";
-    download.textContent="FILE COMING SOON";
-    download.disabled=true;
+    const download = document.createElement("button");
+    download.className = "download";
+    download.textContent = "FILE COMING SOON";
+    download.disabled = true;
 
-    card.append(preview,title,description,download);
+    card.append(preview, title, description, download);
     grid.appendChild(card);
   });
 }
 
-document.querySelectorAll(".category-tab").forEach(tab=>{
-  tab.addEventListener("click",()=>{
-    document.querySelectorAll(".category-tab").forEach(x=>x.classList.remove("active"));
+document.querySelectorAll(".category-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".category-tab").forEach(x =>
+      x.classList.remove("active")
+    );
+
     tab.classList.add("active");
     renderPresets(tab.dataset.category);
   });
 });
 
 renderPresets("CC");
+
 </script>
-</body>
-</html>
+
