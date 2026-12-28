@@ -611,6 +611,7 @@ fileInput.addEventListener("change", () => {
 // LOAD FFMPEG
 // ======================================
 
+
 async function loadEngine() {
   if (ffmpeg) return;
 
@@ -620,33 +621,51 @@ async function loadEngine() {
 
   loading = true;
 
+  const engine = new FFmpeg();
+
   try {
     setStatus(
       "LOADING ENGINE",
       "Downloading the free processing engine. First use may take longer."
     );
 
-    const engine = new FFmpeg();
-
     engine.on("progress", ({ progress: p }) => {
       progress(p * 100);
     });
 
-    const base =
+    const workerBase =
+      "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm";
+
+    const coreBase =
       "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm";
 
+    const classWorkerURL = await toBlobURL(
+      workerBase + "/worker.js",
+      "text/javascript"
+    );
+
+    const coreURL = await toBlobURL(
+      coreBase + "/ffmpeg-core.js",
+      "text/javascript"
+    );
+
+    const wasmURL = await toBlobURL(
+      coreBase + "/ffmpeg-core.wasm",
+      "application/wasm"
+    );
+
     await engine.load({
-      coreURL: await toBlobURL(
-        base + "/ffmpeg-core.js",
-        "text/javascript"
-      ),
-      wasmURL: await toBlobURL(
-        base + "/ffmpeg-core.wasm",
-        "application/wasm"
-      )
+      classWorkerURL,
+      coreURL,
+      wasmURL
     });
 
     ffmpeg = engine;
+
+  } catch (error) {
+    engine.terminate();
+    ffmpeg = null;
+    throw error;
 
   } finally {
     loading = false;
