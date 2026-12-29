@@ -17,17 +17,26 @@ button{cursor:pointer;color:inherit}
 button:active{transform:scale(.97)}
 header{
 min-height:76px;padding:14px 6%;display:flex;
-align-items:center;justify-content:space-between;
+align-items:center;justify-content:space-between;gap:12px;
 border-bottom:1px solid #ffffff15
 }
 .logo{font-size:23px;font-weight:800;letter-spacing:1px}
 .logo span{color:#aaa}
+.header-right{display:flex;align-items:center;gap:18px}
 .profile{display:flex;align-items:center;gap:10px;font-size:13px}
 .avatar{
 width:36px;height:36px;border-radius:50%;
 background:linear-gradient(145deg,#777,#191919);
 border:1px solid #aaa
 }
+.method-nav{
+padding:11px 17px;border-radius:9px;
+background:linear-gradient(110deg,#eee,#999);
+color:#111;border:1px solid #eee;
+font-size:11px;font-weight:900;letter-spacing:1px;
+box-shadow:0 0 18px #ffffff12
+}
+.method-nav.active{background:#fff;box-shadow:0 0 18px #ffffff30}
 main{width:min(1050px,92%);margin:auto;padding:48px 0 60px}
 .hero{text-align:center;margin-bottom:35px}
 .hero h1{font-size:clamp(34px,7vw,62px);letter-spacing:-2px}
@@ -64,7 +73,7 @@ background:#0004;cursor:pointer
 .upload-icon{font-size:30px;margin-bottom:12px}
 .upload strong{display:block;font-size:13px;margin-bottom:8px}
 .upload small{font-size:11px;color:#888}
-#fileInput{display:none}
+#fileInput,#methodInput{display:none}
 .file-info{
 display:none;margin-top:12px;padding:12px;border-radius:9px;
 background:#ffffff0b;color:#bbb;font-size:12px;overflow-wrap:anywhere
@@ -178,8 +187,96 @@ font-size:11px;font-weight:800
 .tiktok{background:#171717;border:1px solid #555}
 .telegram{background:#168acb}
 .youtube{background:#d92323}
+
+/* AZERMETHOD */
+
+.method-hero{
+text-align:center;padding:22px 10px 25px;
+border:1px solid #ffffff16;border-radius:14px;
+background:linear-gradient(145deg,#ffffff0c,#ffffff02);
+margin-bottom:20px
+}
+.method-hero h2{
+font-size:clamp(27px,6vw,42px);letter-spacing:-1px
+}
+.method-hero h2 span{color:#999}
+.method-hero p{
+color:#888;font-size:12px;line-height:1.7;
+max-width:520px;margin:10px auto 0
+}
+.method-badge{
+display:inline-block;margin-bottom:12px;padding:6px 10px;
+border:1px solid #ffffff25;border-radius:30px;
+color:#bbb;font-size:9px;font-weight:800;letter-spacing:2px
+}
+.method-info{
+display:grid;grid-template-columns:repeat(3,1fr);
+gap:9px;margin:17px 0
+}
+.method-info-item{
+padding:14px 8px;text-align:center;
+border:1px solid #ffffff18;border-radius:10px;
+background:#0004
+}
+.method-info-item strong{
+display:block;font-size:15px;margin-bottom:6px
+}
+.method-info-item span{font-size:9px;color:#888}
+.method-upload{
+display:block;text-align:center;padding:30px 14px;
+border:1px dashed #ffffff55;border-radius:13px;
+background:linear-gradient(145deg,#ffffff09,#0003);
+cursor:pointer
+}
+.method-upload .upload-icon{font-size:28px}
+.method-upload strong{
+display:block;font-size:13px;margin-bottom:8px
+}
+.method-upload small{color:#888;font-size:11px}
+.method-video{
+display:none;width:100%;max-height:380px;
+margin-top:15px;border-radius:12px;
+background:#000;object-fit:contain
+}
+.method-note{
+margin-top:15px;padding:13px;border-radius:10px;
+border:1px solid #ffffff18;background:#ffffff06;
+font-size:11px;color:#999;line-height:1.7
+}
+.method-note strong{color:#ddd}
+.method-result{
+display:none;margin-top:15px;padding:15px;
+border:1px solid #ffffff20;border-radius:11px;
+background:#ffffff08
+}
+.method-result a{
+display:block;text-align:center;text-decoration:none;
+padding:14px;margin-top:12px;border-radius:9px;
+background:linear-gradient(110deg,#eee,#999);
+color:#111;font-size:12px;font-weight:900
+}
+.method-process{
+display:none;width:100%;padding:16px;margin-top:15px;
+border:0;border-radius:10px;
+background:linear-gradient(110deg,#eee,#999);
+color:#111;font-size:12px;font-weight:900;letter-spacing:1.5px
+}
+.method-process:disabled{opacity:.5;cursor:wait}
+.method-status{
+display:none;margin-top:14px;padding:13px;
+border:1px solid #ffffff20;border-radius:10px;
+background:#ffffff08;color:#bbb;font-size:12px;line-height:1.6
+}
+.method-status strong{display:block;margin-bottom:6px;color:#eee}
 footer{text-align:center;color:#666;font-size:11px;padding:25px}
+
 @media(max-width:600px){
+header{padding:13px 4%;gap:8px}
+.logo{font-size:19px}
+.header-right{gap:9px}
+.profile{gap:6px;font-size:11px}
+.avatar{width:30px;height:30px}
+.method-nav{padding:10px 11px;font-size:9px}
 main{padding-top:32px}
 .panel{padding:17px}
 .settings{grid-template-columns:1fr}
@@ -187,6 +284,10 @@ main{padding-top:32px}
 .preview{height:90px}
 .preset-grid{gap:9px}
 .socials{gap:6px}
+.method-info{gap:6px}
+.method-info-item{padding:12px 4px}
+.method-info-item strong{font-size:13px}
+.method-info-item span{font-size:8px}
 }
 </style>
 </head>
@@ -194,20 +295,23 @@ main{padding-top:32px}
 <body>
 <header>
 <div class="logo">Azer<span>Vision</span></div>
+<div class="header-right">
+<button class="method-nav" id="methodNav">AzerMethod ↗</button>
 <div class="profile">
 <div class="avatar"></div>
 <span>azercr⁷</span>
 </div>
+</div>
 </header>
 
 <main>
-<div class="hero">
+<div class="hero" id="mainHero">
 <h1>Upgrade Your <span>Vision.</span></h1>
 <p>Enhance your videos. Discover your editing style.</p>
 </div>
 
 <div class="panel">
-<div class="main-tabs">
+<div class="main-tabs" id="mainTabs">
 <button class="main-tab active" data-view="qualityView">QUALITY</button>
 <button class="main-tab" data-view="presetsView">PRESETS</button>
 </div>
@@ -284,20 +388,20 @@ main{padding-top:32px}
 
 <h3 class="small-title">OUTPUT RESOLUTION</h3>
 <div class="resolutions">
-  <div class="resolution-option">
-    <button class="resolution active" data-resolution="1080">1080P</button>
-  </div>
-  <div class="resolution-option">
-    <button class="resolution" data-resolution="1440">1440P</button>
-  </div>
-  <div class="resolution-option">
-    <button class="resolution" data-resolution="2048">2K</button>
-    <small class="resolution-note">Hâlâ geliştirme aşamasında</small>
-  </div>
-  <div class="resolution-option">
-    <button class="resolution" data-resolution="3840">4K</button>
-    <small class="resolution-note">Hâlâ geliştirme aşamasında</small>
-  </div>
+<div class="resolution-option">
+<button class="resolution active" data-resolution="1080">1080P</button>
+</div>
+<div class="resolution-option">
+<button class="resolution" data-resolution="1440">1440P</button>
+</div>
+<div class="resolution-option">
+<button class="resolution" data-resolution="2048">2K</button>
+<small class="resolution-note">Hâlâ geliştirme aşamasında</small>
+</div>
+<div class="resolution-option">
+<button class="resolution" data-resolution="3840">4K</button>
+<small class="resolution-note">Hâlâ geliştirme aşamasında</small>
+</div>
 </div>
 
 <div class="comparison-section">
@@ -325,6 +429,62 @@ main{padding-top:32px}
 <button class="category-tab" data-category="COLORING">COLORING</button>
 </div>
 <div class="preset-grid" id="presetGrid"></div>
+</section>
+
+<!-- AZERMETHOD VIEW -->
+<section class="view" id="methodView">
+<div class="method-hero">
+<div class="method-badge">AZERVISION TOOL</div>
+<h2>Azer<span>Method</span></h2>
+<p>Prepare your video for TikTok without re-encoding its original video and audio streams.</p>
+</div>
+
+<h2 class="heading">VIDEO PREPARATION</h2>
+<p class="sub">Select an MP4 or MOV video. AzerMethod will check the video and prepare an MP4 file.</p>
+
+<label class="method-upload" for="methodInput">
+<div class="upload-icon">＋</div>
+<strong>SELECT VIDEO</strong>
+<small>MP4 / MOV · Maximum 1080p · Maximum 60 FPS</small>
+</label>
+<input id="methodInput" type="file" accept="video/mp4,video/quicktime,.mp4,.mov">
+
+<div class="file-info" id="methodFileInfo"></div>
+<video class="method-video" id="methodVideo" controls playsinline></video>
+
+<div class="method-info">
+<div class="method-info-item">
+<strong>1080P</strong>
+<span>MAX RESOLUTION</span>
+</div>
+<div class="method-info-item">
+<strong>60 FPS</strong>
+<span>MAX FRAME RATE</span>
+</div>
+<div class="method-info-item">
+<strong>NO RE-ENCODE</strong>
+<span>STREAM COPY</span>
+</div>
+</div>
+
+<button class="method-process" id="methodProcess">PREPARE VIDEO</button>
+
+<div class="method-status" id="methodStatus">
+<strong id="methodStatusTitle">PREPARING</strong>
+<span id="methodStatusText"></span>
+</div>
+
+<div class="method-result" id="methodResult">
+<strong>YOUR VIDEO IS READY</strong>
+<p class="sub" style="margin:8px 0 0">The video stream was copied without re-encoding.</p>
+<a id="methodDownload" download="AzerMethod_Prepared.mp4">DOWNLOAD PREPARED VIDEO</a>
+</div>
+
+<div class="method-note">
+<strong>How does it work?</strong><br>
+AzerMethod remuxes the video into an MP4 container and uses stream copy. It does not intentionally re-encode the video, so this preparation step does not add another generation of video compression.<br><br>
+<strong>Important:</strong> TikTok may still process and compress videos after upload. AzerMethod cannot disable TikTok's server-side compression or guarantee identical quality after publishing. Some video codecs may also be incompatible with MP4 stream copying.
+</div>
 </section>
 </div>
 
@@ -372,6 +532,11 @@ let resultURL = null;
 let busy = false;
 let resolution = 1080;
 
+let methodFile = null;
+let methodURL = null;
+let methodResultURL = null;
+let methodBusy = false;
+
 const input = $("fileInput");
 const processBtn = $("processBtn");
 const downloadBtn = $("downloadBtn");
@@ -384,7 +549,6 @@ const settingInputs = {};
 
 document.querySelectorAll("[data-setting]").forEach(el => {
     settingInputs[el.dataset.setting] = el;
-
     el.addEventListener("input", () => {
         el.nextElementSibling.textContent = el.value + "%";
     });
@@ -398,7 +562,6 @@ function status(title, message, percent = null) {
     $("status").style.display = "block";
     $("statusTitle").textContent = title;
     $("statusText").textContent = message;
-
     if (percent !== null) {
         $("progressFill").style.width =
             Math.max(0, Math.min(100, percent)) + "%";
@@ -414,19 +577,41 @@ function makeCanvas(width, height) {
 
 /* PAGE TABS */
 
+function openView(viewId) {
+    document.querySelectorAll(".view").forEach(view =>
+        view.classList.remove("active")
+    );
+
+    document.querySelectorAll(".main-tab").forEach(tab =>
+        tab.classList.remove("active")
+    );
+
+    $("methodNav").classList.remove("active");
+
+    if (viewId === "methodView") {
+        $("methodNav").classList.add("active");
+        $("mainTabs").style.display = "none";
+        $("mainHero").style.display = "none";
+    } else {
+        $("mainTabs").style.display = "grid";
+        $("mainHero").style.display = "block";
+
+        const selectedTab = document.querySelector(
+            `.main-tab[data-view="${viewId}"]`
+        );
+        if (selectedTab) selectedTab.classList.add("active");
+    }
+
+    $(viewId).classList.add("active");
+    window.scrollTo({top: 0, behavior: "smooth"});
+}
+
 document.querySelectorAll(".main-tab").forEach(tab => {
-    tab.addEventListener("click", () => {
-        document.querySelectorAll(".main-tab").forEach(x =>
-            x.classList.remove("active")
-        );
+    tab.addEventListener("click", () => openView(tab.dataset.view));
+});
 
-        document.querySelectorAll(".view").forEach(x =>
-            x.classList.remove("active")
-        );
-
-        tab.classList.add("active");
-        $(tab.dataset.view).classList.add("active");
-    });
+$("methodNav").addEventListener("click", () => {
+    openView("methodView");
 });
 
 /* RESOLUTION */
@@ -436,7 +621,6 @@ document.querySelectorAll(".resolution").forEach(button => {
         document.querySelectorAll(".resolution").forEach(x =>
             x.classList.remove("active")
         );
-
         button.classList.add("active");
         resolution = Number(button.dataset.resolution);
     });
@@ -505,7 +689,6 @@ input.addEventListener("change", () => {
     }
 
     if (mediaURL) URL.revokeObjectURL(mediaURL);
-
     clearResult();
 
     currentFile = file;
@@ -532,7 +715,6 @@ input.addEventListener("change", () => {
     processBtn.textContent = "AI ENHANCE " + mediaType.toUpperCase();
 
     $("status").style.display = "none";
-
     makeComparison(mediaType, mediaURL);
 });
 
@@ -579,10 +761,7 @@ async function enhanceTile(canvas) {
         willReadFrequently: true
     });
 
-    const rgba = ctx.getImageData(
-        0, 0, width, height
-    ).data;
-
+    const rgba = ctx.getImageData(0, 0, width, height).data;
     const size = width * height;
     const chw = new Float32Array(size * 3);
 
@@ -606,29 +785,22 @@ async function enhanceTile(canvas) {
 
     const outHeight = output.dims[2];
     const outWidth = output.dims[3];
-
     const count = outWidth * outHeight;
     const pixels = new Uint8ClampedArray(count * 4);
 
     for (let i = 0; i < count; i++) {
         pixels[i * 4] =
             Math.round(Math.max(0, Math.min(1, output.data[i])) * 255);
-
         pixels[i * 4 + 1] =
             Math.round(Math.max(0, Math.min(1, output.data[count + i])) * 255);
-
         pixels[i * 4 + 2] =
             Math.round(Math.max(0, Math.min(1, output.data[count * 2 + i])) * 255);
-
         pixels[i * 4 + 3] = 255;
     }
 
     const resultCanvas = makeCanvas(outWidth, outHeight);
-
     resultCanvas.getContext("2d").putImageData(
-        new ImageData(pixels, outWidth, outHeight),
-        0,
-        0
+        new ImageData(pixels, outWidth, outHeight), 0, 0
     );
 
     return resultCanvas;
@@ -639,27 +811,22 @@ async function enhanceTile(canvas) {
 async function aiUpscale(source, onProgress) {
     const width = source.width;
     const height = source.height;
-
     const output = makeCanvas(width * 4, height * 4);
     const ctx = output.getContext("2d");
 
     const columns = Math.ceil(width / TILE_SIZE);
     const rows = Math.ceil(height / TILE_SIZE);
     const total = columns * rows;
-
     let completed = 0;
 
     for (let y = 0; y < height; y += TILE_SIZE) {
         for (let x = 0; x < width; x += TILE_SIZE) {
-
             const tileWidth = Math.min(TILE_SIZE, width - x);
             const tileHeight = Math.min(TILE_SIZE, height - y);
-
             const tile = makeCanvas(tileWidth, tileHeight);
 
             tile.getContext("2d").drawImage(
-                source,
-                x, y, tileWidth, tileHeight,
+                source, x, y, tileWidth, tileHeight,
                 0, 0, tileWidth, tileHeight
             );
 
@@ -667,18 +834,12 @@ async function aiUpscale(source, onProgress) {
 
             ctx.drawImage(
                 enhanced,
-                x * 4,
-                y * 4,
-                tileWidth * 4,
-                tileHeight * 4
+                x * 4, y * 4,
+                tileWidth * 4, tileHeight * 4
             );
 
             completed++;
-
-            if (onProgress) {
-                onProgress(completed / total * 100);
-            }
-
+            if (onProgress) onProgress(completed / total * 100);
             await new Promise(resolve => setTimeout(resolve, 0));
         }
     }
@@ -686,7 +847,7 @@ async function aiUpscale(source, onProgress) {
     return output;
 }
 
-/* IMAGE AI - FIXED */
+/* IMAGE AI */
 
 async function processImage(file) {
     let bitmap = null;
@@ -698,23 +859,18 @@ async function processImage(file) {
             throw new Error("Please select a valid image file.");
         }
 
-        // Modern browser image decoder
         try {
             bitmap = await createImageBitmap(file);
         } catch (decodeError) {
-            // Fallback image loader
             const url = URL.createObjectURL(file);
-
             try {
                 const image = new Image();
-
                 await new Promise((resolve, reject) => {
                     image.onload = resolve;
                     image.onerror = () =>
                         reject(new Error("Image format is not supported."));
                     image.src = url;
                 });
-
                 bitmap = image;
             } finally {
                 URL.revokeObjectURL(url);
@@ -735,7 +891,6 @@ async function processImage(file) {
 
         const width = Math.max(1, Math.round(originalWidth * shrink));
         const height = Math.max(1, Math.round(originalHeight * shrink));
-
         const source = makeCanvas(width, height);
         const sourceContext = source.getContext("2d");
 
@@ -744,15 +899,13 @@ async function processImage(file) {
         }
 
         sourceContext.drawImage(bitmap, 0, 0, width, height);
-
         status("AI MODEL", "Preparing Real-ESRGAN...");
 
         const enhanced = await aiUpscale(
             source,
             percent => status(
                 "AI PHOTO ENHANCEMENT",
-                "AI is improving image details: " +
-                Math.round(percent) + "%",
+                "AI is improving image details: " + Math.round(percent) + "%",
                 percent
             )
         );
@@ -762,42 +915,30 @@ async function processImage(file) {
             Math.max(width, height) * 4
         );
 
-        const scale = finalMax /
-            Math.max(enhanced.width, enhanced.height);
-
+        const scale = finalMax / Math.max(enhanced.width, enhanced.height);
         const finalCanvas = makeCanvas(
             Math.max(1, Math.round(enhanced.width * scale)),
             Math.max(1, Math.round(enhanced.height * scale))
         );
 
         const finalContext = finalCanvas.getContext("2d");
-
         if (!finalContext) {
             throw new Error("Could not prepare output image.");
         }
 
         finalContext.drawImage(
-            enhanced,
-            0,
-            0,
-            finalCanvas.width,
-            finalCanvas.height
+            enhanced, 0, 0, finalCanvas.width, finalCanvas.height
         );
 
         return await new Promise((resolve, reject) => {
             finalCanvas.toBlob(blob => {
-                if (blob) {
-                    resolve(blob);
-                } else {
-                    reject(new Error("Could not export enhanced image."));
-                }
+                if (blob) resolve(blob);
+                else reject(new Error("Could not export enhanced image."));
             }, "image/png");
         });
 
     } finally {
-        if (bitmap && typeof bitmap.close === "function") {
-            bitmap.close();
-        }
+        if (bitmap && typeof bitmap.close === "function") bitmap.close();
     }
 }
 
@@ -809,8 +950,7 @@ async function loadEngine() {
 
     engineLoading = (async () => {
         const instance = new FFmpeg();
-
-        status("LOADING VIDEO ENGINE", "Preparing video encoder.");
+        status("LOADING VIDEO ENGINE", "Preparing video engine.");
 
         const base =
             "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm";
@@ -863,7 +1003,6 @@ function seekVideo(video, time) {
 async function processVideo(file) {
     const video = document.createElement("video");
     const url = URL.createObjectURL(file);
-
     video.preload = "metadata";
     video.muted = true;
     video.src = url;
@@ -892,40 +1031,20 @@ async function processVideo(file) {
             VIDEO_MAX_SIDE / Math.max(video.videoWidth, video.videoHeight)
         );
 
-        const width = Math.max(
-            2,
-            Math.round(video.videoWidth * shrink)
-        );
-
-        const height = Math.max(
-            2,
-            Math.round(video.videoHeight * shrink)
-        );
-
+        const width = Math.max(2, Math.round(video.videoWidth * shrink));
+        const height = Math.max(2, Math.round(video.videoHeight * shrink));
         const frameCanvas = makeCanvas(width, height);
         const ctx = frameCanvas.getContext("2d");
 
-        const total = Math.max(
-            1,
-            Math.ceil(video.duration * VIDEO_FPS)
-        );
-
+        const total = Math.max(1, Math.ceil(video.duration * VIDEO_FPS));
         const originalName = "azervision_original.mp4";
         const outputName = "azervision_ai_video.mp4";
 
         for (let i = 0; i < total; i++) {
-            const time = Math.min(
-                video.duration - 0.02,
-                i / VIDEO_FPS
-            );
-
+            const time = Math.min(video.duration - 0.02, i / VIDEO_FPS);
             await seekVideo(video, time);
 
-            ctx.drawImage(
-                video,
-                0, 0,
-                width, height
-            );
+            ctx.drawImage(video, 0, 0, width, height);
 
             const enhanced = await aiUpscale(
                 frameCanvas,
@@ -943,28 +1062,16 @@ async function processVideo(file) {
                 }, "image/png");
             });
 
-            const bytes = new Uint8Array(
-                await blob.arrayBuffer()
-            );
-
             await ff.writeFile(
                 `azframe${String(i).padStart(4, "0")}.png`,
-                bytes
+                new Uint8Array(await blob.arrayBuffer())
             );
 
             await new Promise(resolve => setTimeout(resolve, 0));
         }
 
-        status(
-            "BUILDING VIDEO",
-            "Combining AI frames with the original audio.",
-            88
-        );
-
-        await ff.writeFile(
-            originalName,
-            await fetchFile(file)
-        );
+        status("BUILDING VIDEO", "Combining AI frames with the original audio.", 88);
+        await ff.writeFile(originalName, await fetchFile(file));
 
         await ff.exec([
             "-framerate", String(VIDEO_FPS),
@@ -986,14 +1093,11 @@ async function processVideo(file) {
         ]);
 
         status("EXPORTING VIDEO", "Preparing enhanced video.", 96);
-
         const data = await ff.readFile(outputName);
 
         for (let i = 0; i < total; i++) {
             try {
-                await ff.deleteFile(
-                    `azframe${String(i).padStart(4, "0")}.png`
-                );
+                await ff.deleteFile(`azframe${String(i).padStart(4, "0")}.png`);
             } catch (e) {}
         }
 
@@ -1002,9 +1106,7 @@ async function processVideo(file) {
             await ff.deleteFile(outputName);
         } catch (e) {}
 
-        return new Blob([data], {
-            type: "video/mp4"
-        });
+        return new Blob([data], {type: "video/mp4"});
 
     } finally {
         URL.revokeObjectURL(url);
@@ -1015,9 +1117,7 @@ async function processVideo(file) {
 
 function showResult(blob, type) {
     clearResult();
-
     resultURL = URL.createObjectURL(blob);
-
     after.innerHTML = "";
 
     const element = document.createElement(
@@ -1025,39 +1125,29 @@ function showResult(blob, type) {
     );
 
     element.src = resultURL;
-
     if (type === "video") {
         element.controls = true;
         element.playsInline = true;
     }
 
     after.appendChild(element);
-
     downloadBtn.href = resultURL;
-
-    downloadBtn.download =
-        type === "image"
-            ? "AzerVision_AI_Enhanced.png"
-            : "AzerVision_AI_Enhanced.mp4";
-
+    downloadBtn.download = type === "image"
+        ? "AzerVision_AI_Enhanced.png"
+        : "AzerVision_AI_Enhanced.mp4";
     downloadBtn.style.display = "block";
 
-    status(
-        "AI ENHANCEMENT COMPLETE",
-        "Your enhanced media is ready.",
-        100
-    );
+    status("AI ENHANCEMENT COMPLETE", "Your enhanced media is ready.", 100);
 }
 
 /* MAIN PROCESS BUTTON */
 
 processBtn.addEventListener("click", async () => {
-    if (!currentFile || busy) return;
+    if (!currentFile || busy || methodBusy) return;
 
     busy = true;
     processBtn.disabled = true;
     downloadBtn.style.display = "none";
-
     $("progressFill").style.width = "0%";
 
     try {
@@ -1066,15 +1156,12 @@ processBtn.addEventListener("click", async () => {
             : await processVideo(currentFile);
 
         showResult(result, mediaType);
-
     } catch (error) {
         console.error(error);
-
         status(
             "PROCESSING FAILED",
             error.message || "Something went wrong. Check your connection."
         );
-
     } finally {
         busy = false;
         processBtn.disabled = false;
@@ -1104,7 +1191,6 @@ const presets = {
         ["Moody CC", "A moody and atmospheric color style."],
         ["Sharp CC", "Crisp-looking color correction."]
     ],
-
     EFFECTS: [
         ["Glow Effects", "Glow effect preset collection."],
         ["Flash Effects", "Flash transition and effect collection."],
@@ -1119,7 +1205,6 @@ const presets = {
         ["Glitch Effects", "Glitch-inspired visual effects."],
         ["Focus Effects", "Focus and depth-style effects."]
     ],
-
     SHAKE: [
         ["Smooth Shake", "Smooth movement shake presets."],
         ["Velocity Shake", "Shake presets for velocity edits."],
@@ -1134,7 +1219,6 @@ const presets = {
         ["Dynamic Shake", "Dynamic movement collection."],
         ["Custom Shake", "Custom shake preset collection."]
     ],
-
     COLORING: [
         ["Cinematic Color", "Cinematic color preset collection."],
         ["Natural Color", "Natural color tones."],
@@ -1161,8 +1245,7 @@ function renderPresets(category) {
 
         const preview = document.createElement("div");
         preview.className = "preview";
-        preview.textContent =
-            "PREVIEW " + String(index + 1).padStart(2, "0");
+        preview.textContent = "PREVIEW " + String(index + 1).padStart(2, "0");
 
         const title = document.createElement("h3");
         title.textContent = item[0];
@@ -1185,7 +1268,6 @@ document.querySelectorAll(".category-tab").forEach(tab => {
         document.querySelectorAll(".category-tab").forEach(x =>
             x.classList.remove("active")
         );
-
         tab.classList.add("active");
         renderPresets(tab.dataset.category);
     });
@@ -1193,4 +1275,212 @@ document.querySelectorAll(".category-tab").forEach(tab => {
 
 renderPresets("CC");
 
-      </script>
+/* AZERMETHOD FILE HANDLING */
+
+function methodStatus(title, message) {
+    $("methodStatus").style.display = "block";
+    $("methodStatusTitle").textContent = title;
+    $("methodStatusText").textContent = message;
+}
+
+function clearMethodResult() {
+    $("methodResult").style.display = "none";
+    $("methodDownload").removeAttribute("href");
+
+    if (methodResultURL) {
+        URL.revokeObjectURL(methodResultURL);
+        methodResultURL = null;
+    }
+}
+
+$("methodInput").addEventListener("change", () => {
+    const file = $("methodInput").files?.[0];
+    if (!file) return;
+
+    const extensionOK = /\.(mp4|mov)$/i.test(file.name);
+
+    if (!extensionOK) {
+        alert("Please select an MP4 or MOV video.");
+        $("methodInput").value = "";
+        return;
+    }
+
+    if (methodURL) URL.revokeObjectURL(methodURL);
+    clearMethodResult();
+
+    methodFile = file;
+    methodURL = URL.createObjectURL(file);
+
+    $("methodVideo").src = methodURL;
+    $("methodVideo").style.display = "block";
+
+    $("methodFileInfo").style.display = "block";
+    $("methodFileInfo").textContent =
+        file.name + " · " + (file.size / 1048576).toFixed(2) + " MB";
+
+    $("methodProcess").style.display = "block";
+    $("methodProcess").disabled = false;
+    $("methodProcess").textContent = "PREPARE VIDEO";
+    $("methodStatus").style.display = "none";
+});
+
+/* AZERMETHOD PROCESSING */
+
+$("methodProcess").addEventListener("click", async () => {
+    if (!methodFile || methodBusy || busy) return;
+
+    methodBusy = true;
+    const button = $("methodProcess");
+    button.disabled = true;
+    button.textContent = "PREPARING...";
+    clearMethodResult();
+
+    let ff = null;
+    let logHandler = null;
+    let inputName = "azermethod_input.mp4";
+    let outputName = "azermethod_output.mp4";
+
+    try {
+        methodStatus(
+            "CHECKING VIDEO",
+            "Reading video dimensions and duration..."
+        );
+
+        const checkVideo = document.createElement("video");
+        const checkURL = URL.createObjectURL(methodFile);
+        checkVideo.preload = "metadata";
+        checkVideo.src = checkURL;
+
+        await new Promise((resolve, reject) => {
+            checkVideo.onloadedmetadata = resolve;
+            checkVideo.onerror = () =>
+                reject(new Error("This video could not be opened."));
+        });
+
+        const width = checkVideo.videoWidth;
+        const height = checkVideo.videoHeight;
+
+        URL.revokeObjectURL(checkURL);
+
+        if (!width || !height) {
+            throw new Error("Could not read the video dimensions.");
+        }
+
+        if (Math.max(width, height) > 1920 ||
+            Math.min(width, height) > 1080) {
+            throw new Error(
+                "This video is above the AzerMethod 1080p limit. Please export it at 1080p or lower."
+            );
+        }
+
+        methodStatus(
+            "LOADING VIDEO ENGINE",
+            "The video engine may take a little time to load on first use."
+        );
+
+        ff = await loadEngine();
+
+        const logLines = [];
+        logHandler = ({message}) => {
+            if (message) logLines.push(message);
+        };
+        ff.on("log", logHandler);
+
+        methodStatus(
+            "CHECKING FRAME RATE",
+            "Reading the original video information..."
+        );
+
+        await ff.writeFile(inputName, await fetchFile(methodFile));
+
+        // FFmpeg reports stream details while opening the input.
+        try {
+            await ff.exec(["-i", inputName]);
+        } catch (e) {
+            // FFmpeg returns a non-zero result for an information-only command.
+        }
+
+        const logText = logLines.join("\n");
+        const fpsMatches = [
+            ...logText.matchAll(/(\d+(?:\.\d+)?)\s*fps/gi)
+        ];
+
+        if (!fpsMatches.length) {
+            throw new Error(
+                "The video's FPS could not be verified. Try exporting it as a standard MP4 video."
+            );
+        }
+
+        const fpsValues = fpsMatches.map(match => Number(match[1]));
+        const detectedFPS = Math.max(...fpsValues);
+
+        if (detectedFPS > 60.01) {
+            throw new Error(
+                "This video is above the 60 FPS limit. Please export it at 60 FPS or lower."
+            );
+        }
+
+        methodStatus(
+            "PREPARING MP4",
+            "Copying the original video and audio streams without re-encoding..."
+        );
+
+        await ff.exec([
+            "-i", inputName,
+            "-map", "0:v:0",
+            "-map", "0:a?",
+            "-map_metadata", "0",
+            "-c", "copy",
+            "-movflags", "+faststart",
+            "-f", "mp4",
+            outputName
+        ]);
+
+        methodStatus(
+            "FINALIZING",
+            "Preparing your download..."
+        );
+
+        const data = await ff.readFile(outputName);
+        const blob = new Blob([data], {type: "video/mp4"});
+
+        methodResultURL = URL.createObjectURL(blob);
+        $("methodDownload").href = methodResultURL;
+        $("methodDownload").download = "AzerMethod_Prepared.mp4";
+        $("methodResult").style.display = "block";
+
+        methodStatus(
+            "COMPLETE",
+            "Your video was prepared. Original video stream was not re-encoded."
+        );
+
+        try { await ff.deleteFile(inputName); } catch (e) {}
+        try { await ff.deleteFile(outputName); } catch (e) {}
+
+    } catch (error) {
+        console.error("AzerMethod error:", error);
+
+        methodStatus(
+            "PREPARATION FAILED",
+            error.message || "Something went wrong. Please try another MP4 video."
+        );
+
+        if (ff) {
+            try { await ff.deleteFile(inputName); } catch (e) {}
+            try { await ff.deleteFile(outputName); } catch (e) {}
+        }
+
+    } finally {
+        if (ff && logHandler) {
+            try { ff.off("log", logHandler); } catch (e) {}
+        }
+
+        methodBusy = false;
+        button.disabled = false;
+        button.textContent = "PREPARE VIDEO";
+    }
+});
+
+</script>
+</body>
+</html>
