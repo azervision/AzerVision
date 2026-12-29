@@ -649,60 +649,130 @@ async function aiUpscale(source, onProgress) {
     return output;
 }
 
-/* IMAGE AI - UPDATED */
+/* IMAGE AI - IMPROVED IMAGE DECODER */
+
 async function processImage(file) {
     let bitmap = null;
+    let imageURL = null;
 
     try {
         status("READING PHOTO", "Opening your image...");
-        bitmap = await decodeImageFile(file);
+
+        if (!file || !file.type.startsWith("image/")) {
+            throw new Error("Geçerli bir fotoğraf seçmelisin.");
+        }
+
+        // First decoding method
+        try {
+            bitmap = await createImageBitmap(file);
+        } catch (firstError) {
+            console.warn("First image decoder failed:", firstError);
+
+            // Alternative decoding method
+            imageURL = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () =>
+                    reject(new Error("Fotoğraf dosyası okunamadı."));
+
+                reader.readAsDataURL(file);
+            });
+
+            const image = new Image();
+
+            await new Promise((resolve, reject) => {
+                image.onload = resolve;
+                image.onerror = () =>
+                    reject(new Error("Fotoğraf tarayıcı tarafından çözümlenemedi."));
+
+                image.src = imageURL;
+            });
+
+            bitmap = image;
+        }
 
         const originalWidth = bitmap.width || bitmap.naturalWidth;
         const originalHeight = bitmap.height || bitmap.naturalHeight;
 
         if (!originalWidth || !originalHeight) {
-            throw new Error("Image dimensions could not be read.");
+            throw new Error("Fotoğrafın boyutları okunamadı.");
         }
 
-        const shrink = Math.min(1, IMAGE_MAX_SIDE / Math.max(originalWidth, originalHeight));
+        const shrink = Math.min(
+            1,
+            IMAGE_MAX_SIDE / Math.max(originalWidth, originalHeight)
+        );
+
         const width = Math.max(1, Math.round(originalWidth * shrink));
         const height = Math.max(1, Math.round(originalHeight * shrink));
+
         const source = makeCanvas(width, height);
-        const sourceContext = source.getContext("2d", {willReadFrequently: true});
-
-        if (!sourceContext) throw new Error("Could not prepare image canvas.");
-
-        sourceContext.drawImage(bitmap, 0, 0, width, height);
-        status("AI MODEL", "Preparing Real-ESRGAN...");
-
-        const enhanced = await aiUpscale(source, percent => {
-            status("AI PHOTO ENHANCEMENT", "AI is improving image details: " + Math.round(percent) + "%", percent);
+        const sourceContext = source.getContext("2d", {
+            willReadFrequently: true
         });
 
-        const finalMax = Math.min(resolution, Math.max(width, height) * 4);
-        const scale = finalMax / Math.max(enhanced.width, enhanced.height);
+        if (!sourceContext) {
+            throw new Error("Fotoğraf hazırlanamadı.");
+        }
+
+        sourceContext.drawImage(bitmap, 0, 0, width, height);
+
+        status("AI MODEL", "Preparing Real-ESRGAN...");
+
+        const enhanced = await aiUpscale(
+            source,
+            percent => status(
+                "AI PHOTO ENHANCEMENT",
+                "AI is improving image details: " +
+                Math.round(percent) + "%",
+                percent
+            )
+        );
+
+        const finalMax = Math.min(
+            resolution,
+            Math.max(width, height) * 4
+        );
+
+        const scale = finalMax /
+            Math.max(enhanced.width, enhanced.height);
+
         const finalCanvas = makeCanvas(
             Math.max(1, Math.round(enhanced.width * scale)),
             Math.max(1, Math.round(enhanced.height * scale))
         );
 
         const finalContext = finalCanvas.getContext("2d");
-        if (!finalContext) throw new Error("Could not prepare output image.");
 
-        finalContext.drawImage(enhanced, 0, 0, finalCanvas.width, finalCanvas.height);
+        if (!finalContext) {
+            throw new Error("Çıktı fotoğrafı hazırlanamadı.");
+        }
+
+        finalContext.drawImage(
+            enhanced,
+            0,
+            0,
+            finalCanvas.width,
+            finalCanvas.height
+        );
 
         return await new Promise((resolve, reject) => {
             finalCanvas.toBlob(blob => {
-                if (blob) resolve(blob);
-                else reject(new Error("Could not export enhanced image."));
+                if (blob) {
+                    resolve(blob);
+                } else {
+                    reject(new Error("İyileştirilmiş fotoğraf kaydedilemedi."));
+                }
             }, "image/png");
         });
 
     } finally {
-        if (bitmap && typeof bitmap.close === "function") bitmap.close();
+        if (bitmap && typeof bitmap.close === "function") {
+            bitmap.close();
+        }
     }
-}
-
+                                   }
 /* LOAD VIDEO ENGINE */
 async function loadEngine() {
     if (engine) return engine;
