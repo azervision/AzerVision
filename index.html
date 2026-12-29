@@ -9,408 +9,128 @@
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{
-background:radial-gradient(ellipse at 50% -20%,#292929,transparent 48%),#080808;
-color:#f4f4f4;font-family:Arial,sans-serif;min-height:100vh
-}
+body{background:radial-gradient(ellipse at 50% -20%,#292929,transparent 48%),#080808;color:#f4f4f4;font-family:Arial,sans-serif;min-height:100vh}
 button,input{font:inherit}
 button{cursor:pointer;color:inherit}
 button:active{transform:scale(.97)}
-header{
-min-height:76px;padding:14px 6%;display:flex;
-align-items:center;justify-content:space-between;gap:12px;
-border-bottom:1px solid #ffffff15
-}
+header{min-height:76px;padding:14px 6%;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff15}
 .logo{font-size:23px;font-weight:800;letter-spacing:1px}
 .logo span{color:#aaa}
 .header-right{display:flex;align-items:center;gap:18px}
 .profile{display:flex;align-items:center;gap:10px;font-size:13px}
-.avatar{
-width:36px;height:36px;border-radius:50%;
-background:linear-gradient(145deg,#777,#191919);
-border:1px solid #aaa
-}
-.method-nav{
-padding:11px 17px;border-radius:9px;
-background:linear-gradient(110deg,#eee,#999);
-color:#111;border:1px solid #eee;
-font-size:11px;font-weight:900;letter-spacing:1px;
-box-shadow:0 0 18px #ffffff12
-}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(145deg,#777,#191919);border:1px solid #aaa}
+.method-nav{padding:11px 17px;border-radius:9px;background:linear-gradient(110deg,#eee,#999);color:#111;border:1px solid #eee;font-size:11px;font-weight:900;letter-spacing:1px;box-shadow:0 0 18px #ffffff12}
 .method-nav.active{background:#fff;box-shadow:0 0 18px #ffffff30}
 main{width:min(1050px,92%);margin:auto;padding:48px 0 60px}
 .hero{text-align:center;margin-bottom:35px}
 .hero h1{font-size:clamp(34px,7vw,62px);letter-spacing:-2px}
 .hero h1 span{color:#aaa}
 .hero p{color:#888;font-size:13px;margin-top:12px}
-.panel{
-background:linear-gradient(145deg,#ffffff0d,#ffffff03);
-border:1px solid #ffffff20;border-radius:19px;
-padding:24px;box-shadow:inset 0 1px #ffffff12,0 15px 40px #0008;
-backdrop-filter:blur(18px)
-}
-.main-tabs{
-display:grid;grid-template-columns:1fr 1fr;gap:8px;
-padding:6px;background:#ffffff08;
-border:1px solid #ffffff18;border-radius:13px;margin-bottom:18px
-}
-.main-tab{
-padding:15px 8px;border-radius:9px;background:transparent;
-color:#888;font-size:13px;font-weight:800;
-letter-spacing:1.5px;border:1px solid transparent
-}
-.main-tab.active{
-color:#111;background:linear-gradient(110deg,#eee,#aaa)
-}
+.panel{background:linear-gradient(145deg,#ffffff0d,#ffffff03);border:1px solid #ffffff20;border-radius:19px;padding:24px;box-shadow:inset 0 1px #ffffff12,0 15px 40px #0008;backdrop-filter:blur(18px)}
+.main-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;background:#ffffff08;border:1px solid #ffffff18;border-radius:13px;margin-bottom:18px}
+.main-tab{padding:15px 8px;border-radius:9px;background:transparent;color:#888;font-size:13px;font-weight:800;letter-spacing:1.5px;border:1px solid transparent}
+.main-tab.active{color:#111;background:linear-gradient(110deg,#eee,#aaa)}
 .view{display:none}
 .view.active{display:block}
 .heading{font-size:18px;letter-spacing:1px;margin-bottom:8px}
 .sub{font-size:12px;color:#888;line-height:1.6;margin-bottom:20px}
-.upload{
-display:block;text-align:center;padding:32px 15px;
-border:1px dashed #ffffff50;border-radius:13px;
-background:#0004;cursor:pointer
-}
+.upload{display:block;text-align:center;padding:32px 15px;border:1px dashed #ffffff50;border-radius:13px;background:#0004;cursor:pointer}
 .upload-icon{font-size:30px;margin-bottom:12px}
 .upload strong{display:block;font-size:13px;margin-bottom:8px}
 .upload small{font-size:11px;color:#888}
 #fileInput,#methodInput{display:none}
-.file-info{
-display:none;margin-top:12px;padding:12px;border-radius:9px;
-background:#ffffff0b;color:#bbb;font-size:12px;overflow-wrap:anywhere
-}
-#originalVideo,#originalImage{
-display:none;width:100%;max-height:380px;margin-top:15px;
-background:#000;border-radius:12px;object-fit:contain
-}
-.process{
-display:none;width:100%;padding:16px;margin-top:15px;
-border-radius:10px;background:linear-gradient(110deg,#eee,#999);
-color:#111;font-weight:800;letter-spacing:1.5px;border:0
-}
+.file-info{display:none;margin-top:12px;padding:12px;border-radius:9px;background:#ffffff0b;color:#bbb;font-size:12px;overflow-wrap:anywhere}
+#originalVideo,#originalImage{display:none;width:100%;max-height:380px;margin-top:15px;background:#000;border-radius:12px;object-fit:contain}
+.process{display:none;width:100%;padding:16px;margin-top:15px;border-radius:10px;background:linear-gradient(110deg,#eee,#999);color:#111;font-weight:800;letter-spacing:1.5px;border:0}
 .process:disabled{opacity:.5;cursor:wait}
-.status{
-display:none;margin-top:14px;padding:13px;border-radius:10px;
-border:1px solid #ffffff20;background:#ffffff08;
-color:#bbb;font-size:12px;line-height:1.6
-}
-.progress-track{
-height:5px;background:#ffffff15;border-radius:10px;
-overflow:hidden;margin-top:12px
-}
-.progress-fill{
-height:100%;width:0;background:#ddd;transition:width .2s
-}
-.settings{
-display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-gap:12px;margin-top:20px
-}
-.setting{
-background:#0004;border:1px solid #ffffff18;
-border-radius:11px;padding:14px
-}
+.status{display:none;margin-top:14px;padding:13px;border-radius:10px;border:1px solid #ffffff20;background:#ffffff08;color:#bbb;font-size:12px;line-height:1.6}
+.progress-track{height:5px;background:#ffffff15;border-radius:10px;overflow:hidden;margin-top:12px}
+.progress-fill{height:100%;width:0;background:#ddd;transition:width .2s}
+.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.setting{background:#0004;border:1px solid #ffffff18;border-radius:11px;padding:14px}
 .setting label{display:block;font-size:12px;color:#ddd;margin-bottom:12px}
 .setting input{width:100%;accent-color:#ddd}
 .setting output{display:block;font-size:11px;color:#888;margin-top:7px}
 .small-title{font-size:13px;margin-top:23px;margin-bottom:12px;letter-spacing:1px}
 .resolutions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.resolution{
-padding:12px 5px;background:#ffffff08;
-border:1px solid #ffffff20;border-radius:8px;color:#999;font-size:12px
-}
+.resolution{padding:12px 5px;background:#ffffff08;border:1px solid #ffffff20;border-radius:8px;color:#999;font-size:12px}
 .resolution.active{background:#ddd;color:#111;border-color:#ddd}
 .resolution-option{min-width:0;text-align:center}
 .resolution-option .resolution{width:100%}
-.resolution-note{
-display:block;margin-top:6px;color:#777;
-font-size:9px;line-height:1.4
-}
+.resolution-note{display:block;margin-top:6px;color:#777;font-size:9px;line-height:1.4}
 .comparison-section{margin-top:20px}
-.comparison{
-width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;
-background:#111;border:1px solid #ffffff20;border-radius:12px
-}
-.comparison img,.comparison video{
-position:absolute;inset:0;width:100%;height:100%;object-fit:contain
-}
-.after-layer{
-position:absolute;inset:0;width:50%;overflow:hidden;
-border-right:2px solid #fff
-}
-.after-layer img,.after-layer video{
-position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain
-}
-.compare-label{
-position:absolute;top:12px;z-index:3;padding:7px 9px;
-background:#000a;border-radius:5px;font-size:10px;letter-spacing:1px
-}
+.comparison{width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;background:#111;border:1px solid #ffffff20;border-radius:12px}
+.comparison img,.comparison video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.after-layer{position:absolute;inset:0;width:50%;overflow:hidden;border-right:2px solid #fff}
+.after-layer img,.after-layer video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
+.compare-label{position:absolute;top:12px;z-index:3;padding:7px 9px;background:#000a;border-radius:5px;font-size:10px;letter-spacing:1px}
 .before-label{left:12px}.after-label{right:12px}
 #compareRange{width:100%;margin-top:13px;accent-color:#eee}
-.category-tabs{
-display:grid;grid-template-columns:repeat(4,1fr);
-gap:7px;margin:18px 0
-}
-.category-tab{
-padding:12px 3px;background:#ffffff08;
-border:1px solid #ffffff1c;border-radius:8px;
-color:#999;font-size:11px;font-weight:800
-}
+.category-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:18px 0}
+.category-tab{padding:12px 3px;background:#ffffff08;border:1px solid #ffffff1c;border-radius:8px;color:#999;font-size:11px;font-weight:800}
 .category-tab.active{background:#ddd;color:#111}
-.preset-grid{
-display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px
-}
-.preset-card{
-min-width:0;padding:10px;border:1px solid #ffffff20;
-background:#0004;border-radius:12px
-}
-.preview{
-height:112px;border-radius:8px;margin-bottom:11px;
-display:flex;align-items:center;justify-content:center;
-background:linear-gradient(135deg,#ffffff20,transparent 55%),
-linear-gradient(45deg,#171717,#555,#202020);
-color:#ddd;font-size:11px;letter-spacing:2px
-}
+.preset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.preset-card{min-width:0;padding:10px;border:1px solid #ffffff20;background:#0004;border-radius:12px}
+.preview{height:112px;border-radius:8px;margin-bottom:11px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffffff20,transparent 55%),linear-gradient(45deg,#171717,#555,#202020);color:#ddd;font-size:11px;letter-spacing:2px}
 .preset-card h3{font-size:13px;margin-bottom:6px}
 .preset-card p{font-size:10px;color:#888;line-height:1.5;min-height:30px}
-.download{
-width:100%;padding:10px;margin-top:10px;border-radius:7px;
-background:#ffffff12;border:1px solid #ffffff20;
-font-size:10px;font-weight:800;color:#aaa
-}
+.download{width:100%;padding:10px;margin-top:10px;border-radius:7px;background:#ffffff12;border:1px solid #ffffff20;font-size:10px;font-weight:800;color:#aaa}
 .creator{margin-top:20px}
 .creator-name{font-size:19px;font-weight:800}
 .socials{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:18px}
-.social{
-display:block;text-align:center;padding:13px 4px;
-border-radius:8px;text-decoration:none;color:white;
-font-size:11px;font-weight:800
-}
+.social{display:block;text-align:center;padding:13px 4px;border-radius:8px;text-decoration:none;color:white;font-size:11px;font-weight:800}
 .tiktok{background:#171717;border:1px solid #555}
 .telegram{background:#168acb}
 .youtube{background:#d92323}
 
 /* AZERMETHOD */
-
-.method-hero{
-text-align:center;padding:22px 10px 25px;
-border:1px solid #ffffff16;border-radius:14px;
-background:linear-gradient(145deg,#ffffff0c,#ffffff02);
-margin-bottom:20px
-}
-.method-hero h2{
-font-size:clamp(27px,6vw,42px);letter-spacing:-1px
-}
+.method-hero{text-align:center;padding:22px 10px 25px;border:1px solid #ffffff16;border-radius:14px;background:linear-gradient(145deg,#ffffff0c,#ffffff02);margin-bottom:20px}
+.method-hero h2{font-size:clamp(27px,6vw,42px);letter-spacing:-1px}
 .method-hero h2 span{color:#999}
-.method-hero p{
-color:#888;font-size:12px;line-height:1.7;
-max-width:520px;margin:10px auto 0
-}
-.method-badge{
-display:inline-block;margin-bottom:12px;padding:6px 10px;
-border:1px solid #ffffff25;border-radius:30px;
-color:#bbb;font-size:9px;font-weight:800;letter-spacing:2px
-}
-.method-info{
-display:grid;grid-template-columns:repeat(3,1fr);
-gap:9px;margin:17px 0
-}
-.method-info-item{
-padding:14px 8px;text-align:center;
-border:1px solid #ffffff18;border-radius:10px;
-background:#0004
-}
-.method-info-item strong{
-display:block;font-size:15px;margin-bottom:6px
-}
+.method-hero p{color:#888;font-size:12px;line-height:1.7;max-width:520px;margin:10px auto 0}
+.method-badge{display:inline-block;margin-bottom:12px;padding:6px 10px;border:1px solid #ffffff25;border-radius:30px;color:#bbb;font-size:9px;font-weight:800;letter-spacing:2px}
+.method-info{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:17px 0}
+.method-info-item{padding:14px 8px;text-align:center;border:1px solid #ffffff18;border-radius:10px;background:#0004}
+.method-info-item strong{display:block;font-size:15px;margin-bottom:6px}
 .method-info-item span{font-size:9px;color:#888}
-.method-upload{
-display:block;text-align:center;padding:30px 14px;
-border:1px dashed #ffffff55;border-radius:13px;
-background:linear-gradient(145deg,#ffffff09,#0003);
-cursor:pointer
-}
+.method-upload{display:block;text-align:center;padding:30px 14px;border:1px dashed #ffffff55;border-radius:13px;background:linear-gradient(145deg,#ffffff09,#0003);cursor:pointer}
 .method-upload .upload-icon{font-size:28px}
-.method-upload strong{
-display:block;font-size:13px;margin-bottom:8px
-}
+.method-upload strong{display:block;font-size:13px;margin-bottom:8px}
 .method-upload small{color:#888;font-size:11px}
-.method-video{
-display:none;width:100%;max-height:380px;
-margin-top:15px;border-radius:12px;
-background:#000;object-fit:contain
-}
-.method-note{
-margin-top:15px;padding:13px;border-radius:10px;
-border:1px solid #ffffff18;background:#ffffff06;
-font-size:11px;color:#999;line-height:1.7
-}
+.method-video{display:none;width:100%;max-height:380px;margin-top:15px;border-radius:12px;background:#000;object-fit:contain}
+.method-note{margin-top:15px;padding:13px;border-radius:10px;border:1px solid #ffffff18;background:#ffffff06;font-size:11px;color:#999;line-height:1.7}
 .method-note strong{color:#ddd}
-.method-result{
-display:none;margin-top:15px;padding:15px;
-border:1px solid #ffffff20;border-radius:11px;
-background:#ffffff08
-}
-.method-result a{
-display:block;text-align:center;text-decoration:none;
-padding:14px;margin-top:12px;border-radius:9px;
-background:linear-gradient(110deg,#eee,#999);
-color:#111;font-size:12px;font-weight:900
-}
-.method-process{
-display:none;width:100%;padding:16px;margin-top:15px;
-border:0;border-radius:10px;
-background:linear-gradient(110deg,#eee,#999);
-color:#111;font-size:12px;font-weight:900;letter-spacing:1.5px
-}
+.method-result{display:none;margin-top:15px;padding:15px;border:1px solid #ffffff20;border-radius:11px;background:#ffffff08}
+.method-result a{display:block;text-align:center;text-decoration:none;padding:14px;margin-top:12px;border-radius:9px;background:linear-gradient(110deg,#eee,#999);color:#111;font-size:12px;font-weight:900}
+.method-process{display:none;width:100%;padding:16px;margin-top:15px;border:0;border-radius:10px;background:linear-gradient(110deg,#eee,#999);color:#111;font-size:12px;font-weight:900;letter-spacing:1.5px}
 .method-process:disabled{opacity:.5;cursor:wait}
-.method-status{
-display:none;margin-top:14px;padding:13px;
-border:1px solid #ffffff20;border-radius:10px;
-background:#ffffff08;color:#bbb;font-size:12px;line-height:1.6
-}
+.method-status{display:none;margin-top:14px;padding:13px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff08;color:#bbb;font-size:12px;line-height:1.6}
 .method-status strong{display:block;margin-bottom:6px;color:#eee}
 
-/* PREMIUM SUBSCRIPTION */
-
-.premium-overlay{
-display:none;
-position:fixed;
-inset:0;
-z-index:9999;
-background:#000c;
-backdrop-filter:blur(9px);
-align-items:center;
-justify-content:center;
-padding:18px;
-}
+/* PREMIUM */
+.premium-overlay{display:none;position:fixed;inset:0;z-index:9999;background:#000c;backdrop-filter:blur(9px);align-items:center;justify-content:center;padding:18px}
 .premium-overlay.show{display:flex}
-.premium-modal{
-position:relative;
-width:100%;
-max-width:390px;
-padding:26px 21px;
-border:1px solid #ffffff25;
-border-radius:19px;
-background:linear-gradient(145deg,#202020,#0b0b0b);
-box-shadow:0 20px 70px #000b;
-animation:premiumAppear .25s ease;
-}
-@keyframes premiumAppear{
-from{opacity:0;transform:translateY(12px) scale(.97)}
-to{opacity:1;transform:translateY(0) scale(1)}
-}
-.premium-close{
-position:absolute;
-top:13px;
-right:15px;
-border:0;
-background:transparent;
-color:#888;
-font-size:24px;
-}
-.premium-header{
-text-align:center;
-margin-bottom:23px;
-}
-.premium-logo{
-font-size:23px;
-font-weight:900;
-letter-spacing:1px;
-margin-bottom:17px;
-}
+.premium-modal{position:relative;width:100%;max-width:390px;padding:26px 21px;border:1px solid #ffffff25;border-radius:19px;background:linear-gradient(145deg,#202020,#0b0b0b);box-shadow:0 20px 70px #000b;animation:premiumAppear .25s ease}
+@keyframes premiumAppear{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.premium-close{position:absolute;top:13px;right:15px;border:0;background:transparent;color:#888;font-size:24px}
+.premium-header{text-align:center;margin-bottom:23px}
+.premium-logo{font-size:23px;font-weight:900;letter-spacing:1px;margin-bottom:17px}
 .premium-logo span{color:#999}
-.premium-tag{
-display:inline-block;
-color:#aaa;
-font-size:9px;
-letter-spacing:2px;
-margin-bottom:10px;
-}
-.premium-header h2{
-font-size:21px;
-margin-bottom:9px;
-}
-.premium-header p{
-color:#999;
-font-size:12px;
-line-height:1.6;
-}
-.premium-options{
-display:grid;
-gap:11px;
-}
-.premium-option{
-width:100%;
-padding:17px;
-text-align:left;
-border:1px solid #ffffff25;
-border-radius:11px;
-background:#ffffff08;
-transition:.2s;
-}
-.premium-option:active{
-background:#ffffff18;
-}
-.premium-option:hover{
-border-color:#aaa;
-background:#ffffff10;
-}
-.premium-option-top{
-display:flex;
-align-items:center;
-justify-content:space-between;
-margin-bottom:9px;
-}
-.premium-option-name{
-font-size:13px;
-font-weight:800;
-}
-.premium-option-price{
-font-size:24px;
-font-weight:900;
-}
-.premium-option-desc{
-font-size:11px;
-color:#888;
-}
-.premium-advantage{
-font-size:9px;
-color:#ddd;
-border:1px solid #ffffff30;
-padding:5px 8px;
-border-radius:20px;
-}
-.premium-footnote{
-text-align:center;
-color:#777;
-font-size:10px;
-line-height:1.6;
-margin-top:17px;
-}
-.premium-toast{
-display:none;
-position:fixed;
-z-index:10001;
-left:50%;
-bottom:25px;
-transform:translateX(-50%);
-width:calc(100% - 35px);
-max-width:390px;
-padding:17px;
-text-align:center;
-border:1px solid #ffffff25;
-border-radius:11px;
-background:#1b1b1b;
-box-shadow:0 10px 35px #0009;
-color:#eee;
-font-size:12px;
-line-height:1.6;
-}
-.premium-toast.show{
-display:block;
-animation:premiumAppear .2s ease;
-}
-
+.premium-tag{display:inline-block;color:#aaa;font-size:9px;letter-spacing:2px;margin-bottom:10px}
+.premium-header h2{font-size:21px;margin-bottom:9px}
+.premium-header p{color:#999;font-size:12px;line-height:1.6}
+.premium-options{display:grid;gap:11px}
+.premium-option{width:100%;padding:17px;text-align:left;border:1px solid #ffffff25;border-radius:11px;background:#ffffff08;transition:.2s}
+.premium-option:active{background:#ffffff18}
+.premium-option:hover{border-color:#aaa;background:#ffffff10}
+.premium-option-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.premium-option-name{font-size:13px;font-weight:800}
+.premium-option-price{font-size:24px;font-weight:900}
+.premium-option-desc{font-size:11px;color:#888}
+.premium-advantage{font-size:9px;color:#ddd;border:1px solid #ffffff30;padding:5px 8px;border-radius:20px}
+.premium-footnote{text-align:center;color:#777;font-size:10px;line-height:1.6;margin-top:17px}
+.premium-toast{display:none;position:fixed;z-index:10001;left:50%;bottom:25px;transform:translateX(-50%);width:calc(100% - 35px);max-width:390px;padding:17px;text-align:center;border:1px solid #ffffff25;border-radius:11px;background:#1b1b1b;box-shadow:0 10px 35px #0009;color:#eee;font-size:12px;line-height:1.6}
+.premium-toast.show{display:block;animation:premiumAppear .2s ease}
 footer{text-align:center;color:#666;font-size:11px;padding:25px}
 
 @media(max-width:600px){
@@ -440,10 +160,7 @@ main{padding-top:32px}
 <div class="logo">Azer<span>Vision</span></div>
 <div class="header-right">
 <button class="method-nav" id="methodNav">AzerMethod ↗</button>
-<div class="profile">
-<div class="avatar"></div>
-<span>azercr⁷</span>
-</div>
+<div class="profile"><div class="avatar"></div><span>azercr⁷</span></div>
 </div>
 </header>
 
@@ -469,7 +186,7 @@ main{padding-top:32px}
 <small>Choose a media file from your gallery</small>
 </label>
 
-<input id="fileInput" type="file" accept="image/*,video/*">
+<input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,image/*,video/*">
 <div class="file-info" id="fileInfo"></div>
 <img id="originalImage" alt="Original image">
 <video id="originalVideo" controls playsinline></video>
@@ -480,71 +197,27 @@ main{padding-top:32px}
 <div class="status" id="status">
 <strong id="statusTitle">PROCESSING</strong>
 <p id="statusText"></p>
-<div class="progress-track">
-<div class="progress-fill" id="progressFill"></div>
-</div>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
 </div>
 
 <h3 class="small-title">ENHANCEMENT SETTINGS</h3>
 <div class="settings">
-<div class="setting">
-<label>Sharpness</label>
-<input type="range" min="0" max="100" value="50" data-setting="sharp">
-<output>50%</output>
-</div>
-<div class="setting">
-<label>Noise Reduction</label>
-<input type="range" min="0" max="100" value="30" data-setting="noise">
-<output>30%</output>
-</div>
-<div class="setting">
-<label>Detail Recovery</label>
-<input type="range" min="0" max="100" value="50" data-setting="detail">
-<output>50%</output>
-</div>
-<div class="setting">
-<label>AntiAliased Blur</label>
-<input type="range" min="0" max="100" value="0" data-setting="blur">
-<output>0%</output>
-</div>
-<div class="setting">
-<label>Dehalo</label>
-<input type="range" min="0" max="100" value="0" data-setting="dehalo">
-<output>0%</output>
-</div>
-<div class="setting">
-<label>Revert Compression</label>
-<input type="range" min="0" max="100" value="50" data-setting="compression">
-<output>50%</output>
-</div>
-<div class="setting">
-<label>Recover Original Details</label>
-<input type="range" min="0" max="100" value="50" data-setting="recovery">
-<output>50%</output>
-</div>
-<div class="setting">
-<label>Upscaling Speed Up</label>
-<input type="range" min="0" max="100" value="50" data-setting="speed">
-<output>50%</output>
-</div>
+<div class="setting"><label>Sharpness</label><input type="range" min="0" max="100" value="50" data-setting="sharp"><output>50%</output></div>
+<div class="setting"><label>Noise Reduction</label><input type="range" min="0" max="100" value="30" data-setting="noise"><output>30%</output></div>
+<div class="setting"><label>Detail Recovery</label><input type="range" min="0" max="100" value="50" data-setting="detail"><output>50%</output></div>
+<div class="setting"><label>AntiAliased Blur</label><input type="range" min="0" max="100" value="0" data-setting="blur"><output>0%</output></div>
+<div class="setting"><label>Dehalo</label><input type="range" min="0" max="100" value="0" data-setting="dehalo"><output>0%</output></div>
+<div class="setting"><label>Revert Compression</label><input type="range" min="0" max="100" value="50" data-setting="compression"><output>50%</output></div>
+<div class="setting"><label>Recover Original Details</label><input type="range" min="0" max="100" value="50" data-setting="recovery"><output>50%</output></div>
+<div class="setting"><label>Upscaling Speed Up</label><input type="range" min="0" max="100" value="50" data-setting="speed"><output>50%</output></div>
 </div>
 
 <h3 class="small-title">OUTPUT RESOLUTION</h3>
 <div class="resolutions">
-<div class="resolution-option">
-<button class="resolution active" data-resolution="1080">1080P</button>
-</div>
-<div class="resolution-option">
-<button class="resolution" data-resolution="1440">1440P</button>
-</div>
-<div class="resolution-option">
-<button class="resolution" data-resolution="2048">2K</button>
-<small class="resolution-note">Hâlâ geliştirme aşamasında</small>
-</div>
-<div class="resolution-option">
-<button class="resolution" data-resolution="3840">4K</button>
-<small class="resolution-note">Hâlâ geliştirme aşamasında</small>
-</div>
+<div class="resolution-option"><button class="resolution active" data-resolution="1080">1080P</button></div>
+<div class="resolution-option"><button class="resolution" data-resolution="1440">1440P</button></div>
+<div class="resolution-option"><button class="resolution" data-resolution="2048">2K</button><small class="resolution-note">Hâlâ geliştirme aşamasında</small></div>
+<div class="resolution-option"><button class="resolution" data-resolution="3840">4K</button><small class="resolution-note">Hâlâ geliştirme aşamasında</small></div>
 </div>
 
 <div class="comparison-section">
@@ -552,9 +225,7 @@ main{padding-top:32px}
 <p class="sub">Drag the center line to compare both sides.</p>
 <div class="comparison">
 <div id="beforeMedia"></div>
-<div class="after-layer" id="afterLayer">
-<div id="afterMedia"></div>
-</div>
+<div class="after-layer" id="afterLayer"><div id="afterMedia"></div></div>
 <span class="compare-label before-label">BEFORE</span>
 <span class="compare-label after-label">AFTER</span>
 </div>
@@ -580,48 +251,28 @@ main{padding-top:32px}
 <h2>Azer<span>Method</span></h2>
 <p>Prepare your video for TikTok without re-encoding its original video and audio streams.</p>
 </div>
-
 <h2 class="heading">VIDEO PREPARATION</h2>
 <p class="sub">Select an MP4 or MOV video. AzerMethod will check the video and prepare an MP4 file.</p>
-
 <label class="method-upload" for="methodInput">
 <div class="upload-icon">＋</div>
 <strong>SELECT VIDEO</strong>
 <small>MP4 / MOV · Maximum 1080p · Maximum 60 FPS</small>
 </label>
 <input id="methodInput" type="file" accept="video/mp4,video/quicktime,.mp4,.mov">
-
 <div class="file-info" id="methodFileInfo"></div>
 <video class="method-video" id="methodVideo" controls playsinline></video>
-
 <div class="method-info">
-<div class="method-info-item">
-<strong>1080P</strong>
-<span>MAX RESOLUTION</span>
+<div class="method-info-item"><strong>1080P</strong><span>MAX RESOLUTION</span></div>
+<div class="method-info-item"><strong>60 FPS</strong><span>MAX FRAME RATE</span></div>
+<div class="method-info-item"><strong>NO RE-ENCODE</strong><span>STREAM COPY</span></div>
 </div>
-<div class="method-info-item">
-<strong>60 FPS</strong>
-<span>MAX FRAME RATE</span>
-</div>
-<div class="method-info-item">
-<strong>NO RE-ENCODE</strong>
-<span>STREAM COPY</span>
-</div>
-</div>
-
 <button class="method-process" id="methodProcess">PREPARE VIDEO</button>
-
-<div class="method-status" id="methodStatus">
-<strong id="methodStatusTitle">PREPARING</strong>
-<span id="methodStatusText"></span>
-</div>
-
+<div class="method-status" id="methodStatus"><strong id="methodStatusTitle">PREPARING</strong><span id="methodStatusText"></span></div>
 <div class="method-result" id="methodResult">
 <strong>YOUR VIDEO IS READY</strong>
 <p class="sub" style="margin:8px 0 0">The video stream was copied without re-encoding.</p>
 <a id="methodDownload" download="AzerMethod_Prepared.mp4">DOWNLOAD PREPARED VIDEO</a>
 </div>
-
 <div class="method-note">
 <strong>How does it work?</strong><br>
 AzerMethod remuxes the video into an MP4 container and uses stream copy. It does not intentionally re-encode the video, so this preparation step does not add another generation of video compression.<br><br>
@@ -641,45 +292,28 @@ AzerMethod remuxes the video into an MP4 container and uses stream copy. It does
 </section>
 </main>
 
-<!-- PREMIUM SUBSCRIPTION WINDOW -->
-
 <div class="premium-overlay" id="premiumOverlay">
 <div class="premium-modal">
-
 <button class="premium-close" id="premiumClose" aria-label="Close">×</button>
-
 <div class="premium-header">
 <div class="premium-logo">Azer<span>Vision</span></div>
 <span class="premium-tag">PREMIUM MEMBERSHIP</span>
 <h2>Tüm özelliklerin kilidini açın!</h2>
 <p>AzerVision Premium aboneliğiyle tüm özelliklerden yararlanın.</p>
 </div>
-
 <div class="premium-options">
-
 <button class="premium-option" data-plan="monthly">
-<div class="premium-option-top">
-<span class="premium-option-name">Aylık Abonelik</span>
-</div>
+<div class="premium-option-top"><span class="premium-option-name">Aylık Abonelik</span></div>
 <div class="premium-option-price">50 TL</div>
 <div class="premium-option-desc">1 aylık abonelik</div>
 </button>
-
 <button class="premium-option" data-plan="yearly">
-<div class="premium-option-top">
-<span class="premium-option-name">Yıllık Abonelik</span>
-<span class="premium-advantage">AVANTAJLI</span>
-</div>
+<div class="premium-option-top"><span class="premium-option-name">Yıllık Abonelik</span><span class="premium-advantage">AVANTAJLI</span></div>
 <div class="premium-option-price">150 TL</div>
 <div class="premium-option-desc">12 aylık abonelik</div>
 </button>
-
 </div>
-
-<p class="premium-footnote">
-Abonelik seçiminizi yaparak talebinizi iletebilirsiniz.
-</p>
-
+<p class="premium-footnote">Abonelik seçiminizi yaparak talebinizi iletebilirsiniz.</p>
 </div>
 </div>
 
@@ -700,9 +334,7 @@ ort.env.wasm.numThreads = 1;
 
 const $ = id => document.getElementById(id);
 
-const MODEL_URL =
-"https://huggingface.co/relax123666/clearpic-models/resolve/main/realesr-general-x4v3.onnx";
-
+const MODEL_URL = "https://huggingface.co/relax123666/clearpic-models/resolve/main/realesr-general-x4v3.onnx";
 const TILE_SIZE = 128;
 const IMAGE_MAX_SIDE = 768;
 const VIDEO_MAX_SIDE = 270;
@@ -713,14 +345,12 @@ let aiSession = null;
 let aiLoading = null;
 let engine = null;
 let engineLoading = null;
-
 let currentFile = null;
 let mediaType = null;
 let mediaURL = null;
 let resultURL = null;
 let busy = false;
 let resolution = 1080;
-
 let methodFile = null;
 let methodURL = null;
 let methodResultURL = null;
@@ -729,11 +359,9 @@ let methodBusy = false;
 const input = $("fileInput");
 const processBtn = $("processBtn");
 const downloadBtn = $("downloadBtn");
-
 const before = $("beforeMedia");
 const after = $("afterMedia");
 const afterLayer = $("afterLayer");
-
 const settingInputs = {};
 
 document.querySelectorAll("[data-setting]").forEach(el => {
@@ -752,8 +380,7 @@ function status(title, message, percent = null) {
     $("statusTitle").textContent = title;
     $("statusText").textContent = message;
     if (percent !== null) {
-        $("progressFill").style.width =
-            Math.max(0, Math.min(100, percent)) + "%";
+        $("progressFill").style.width = Math.max(0, Math.min(100, percent)) + "%";
     }
 }
 
@@ -765,16 +392,9 @@ function makeCanvas(width, height) {
 }
 
 /* PAGE TABS */
-
 function openView(viewId) {
-    document.querySelectorAll(".view").forEach(view =>
-        view.classList.remove("active")
-    );
-
-    document.querySelectorAll(".main-tab").forEach(tab =>
-        tab.classList.remove("active")
-    );
-
+    document.querySelectorAll(".view").forEach(view => view.classList.remove("active"));
+    document.querySelectorAll(".main-tab").forEach(tab => tab.classList.remove("active"));
     $("methodNav").classList.remove("active");
 
     if (viewId === "methodView") {
@@ -784,10 +404,7 @@ function openView(viewId) {
     } else {
         $("mainTabs").style.display = "grid";
         $("mainHero").style.display = "block";
-
-        const selectedTab = document.querySelector(
-            `.main-tab[data-view="${viewId}"]`
-        );
+        const selectedTab = document.querySelector(`.main-tab[data-view="${viewId}"]`);
         if (selectedTab) selectedTab.classList.add("active");
     }
 
@@ -799,28 +416,21 @@ document.querySelectorAll(".main-tab").forEach(tab => {
     tab.addEventListener("click", () => openView(tab.dataset.view));
 });
 
-$("methodNav").addEventListener("click", () => {
-    openView("methodView");
-});
+$("methodNav").addEventListener("click", () => openView("methodView"));
 
 /* RESOLUTION */
-
 document.querySelectorAll(".resolution").forEach(button => {
     button.addEventListener("click", () => {
-        document.querySelectorAll(".resolution").forEach(x =>
-            x.classList.remove("active")
-        );
+        document.querySelectorAll(".resolution").forEach(x => x.classList.remove("active"));
         button.classList.add("active");
         resolution = Number(button.dataset.resolution);
     });
 });
 
 /* RESULT MANAGEMENT */
-
 function clearResult() {
     downloadBtn.style.display = "none";
     downloadBtn.removeAttribute("href");
-
     if (resultURL) {
         URL.revokeObjectURL(resultURL);
         resultURL = null;
@@ -828,14 +438,12 @@ function clearResult() {
 }
 
 /* BEFORE / AFTER */
-
 function makeComparison(type, url) {
     before.innerHTML = "";
     after.innerHTML = "";
 
     const a = document.createElement(type === "image" ? "img" : "video");
     const b = document.createElement(type === "image" ? "img" : "video");
-
     a.src = url;
     b.src = url;
 
@@ -846,42 +454,41 @@ function makeComparison(type, url) {
         b.muted = true;
         a.playsInline = true;
         b.playsInline = true;
-
         a.addEventListener("timeupdate", () => {
-            if (!b.seeking && Math.abs(a.currentTime - b.currentTime) > 0.25) {
-                b.currentTime = a.currentTime;
-            }
+            if (!b.seeking && Math.abs(a.currentTime - b.currentTime) > 0.25) b.currentTime = a.currentTime;
         });
-
         a.addEventListener("play", () => b.play().catch(() => {}));
         a.addEventListener("pause", () => b.pause());
     }
 
     before.appendChild(a);
     after.appendChild(b);
-
     afterLayer.style.width = "50%";
     $("compareRange").value = 50;
 }
 
-/* FILE SELECTION */
-
+/* FILE SELECTION - IMPROVED JPG/JPEG SUPPORT */
 input.addEventListener("change", () => {
     const file = input.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith("image/") &&
-        !file.type.startsWith("video/")) {
+    const isImage = file.type.startsWith("image/") || /\.(jpg|jpeg|png|webp|bmp|gif)$/i.test(file.name);
+    const isVideo = file.type.startsWith("video/");
+
+    if (!isImage && !isVideo) {
         alert("Unsupported file format.");
         input.value = "";
         return;
     }
 
-    if (mediaURL) URL.revokeObjectURL(mediaURL);
-    clearResult();
+    if (mediaURL) {
+        URL.revokeObjectURL(mediaURL);
+        mediaURL = null;
+    }
 
+    clearResult();
     currentFile = file;
-    mediaType = file.type.startsWith("image/") ? "image" : "video";
+    mediaType = isImage ? "image" : "video";
     mediaURL = URL.createObjectURL(file);
 
     $("originalImage").style.display = "none";
@@ -896,37 +503,74 @@ input.addEventListener("change", () => {
     }
 
     $("fileInfo").style.display = "block";
-    $("fileInfo").textContent =
-        file.name + " · " + (file.size / 1048576).toFixed(2) + " MB";
+    $("fileInfo").textContent = file.name + " · " + (file.size / 1048576).toFixed(2) + " MB";
 
     processBtn.style.display = "block";
     processBtn.disabled = false;
     processBtn.textContent = "AI ENHANCE " + mediaType.toUpperCase();
 
     $("status").style.display = "none";
+    $("progressFill").style.width = "0%";
     makeComparison(mediaType, mediaURL);
 });
 
-/* LOAD REAL AI MODEL */
+/* ROBUST IMAGE DECODER */
+async function decodeImageFile(file) {
+    if (!file) throw new Error("Please select an image.");
 
+    const validImage =
+        file.type.startsWith("image/") ||
+        /\.(jpg|jpeg|png|webp|bmp|gif)$/i.test(file.name);
+
+    if (!validImage) {
+        throw new Error("Unsupported image format.");
+    }
+
+    // Try browser's native image bitmap decoder first.
+    if (typeof createImageBitmap === "function") {
+        try {
+            const bitmap = await createImageBitmap(file);
+            if (bitmap.width && bitmap.height) return bitmap;
+            bitmap.close();
+        } catch (error) {
+            console.warn("createImageBitmap failed. Trying Image decoder:", error);
+        }
+    }
+
+    // Fallback: use an object URL and HTML Image.
+    const objectURL = URL.createObjectURL(file);
+
+    try {
+        const image = new Image();
+        image.decoding = "async";
+
+        await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = () => reject(new Error("The browser could not decode this image."));
+            image.src = objectURL;
+        });
+
+        if (!image.naturalWidth || !image.naturalHeight) {
+            throw new Error("Image dimensions could not be read.");
+        }
+
+        return image;
+    } finally {
+        URL.revokeObjectURL(objectURL);
+    }
+}
+
+/* LOAD REAL AI MODEL */
 async function loadAI() {
     if (aiSession) return aiSession;
     if (aiLoading) return aiLoading;
 
     aiLoading = (async () => {
-        status(
-            "LOADING AI MODEL",
-            "Downloading Real-ESRGAN. First use requires an internet connection."
-        );
-
-        const session = await ort.InferenceSession.create(
-            MODEL_URL,
-            {
-                executionProviders: ["wasm"],
-                graphOptimizationLevel: "all"
-            }
-        );
-
+        status("LOADING AI MODEL", "Downloading Real-ESRGAN. First use requires an internet connection.");
+        const session = await ort.InferenceSession.create(MODEL_URL, {
+            executionProviders: ["wasm"],
+            graphOptimizationLevel: "all"
+        });
         aiSession = session;
         return session;
     })();
@@ -939,17 +583,11 @@ async function loadAI() {
 }
 
 /* AI TILE PROCESSING */
-
 async function enhanceTile(canvas) {
     const session = await loadAI();
-
     const width = canvas.width;
     const height = canvas.height;
-
-    const ctx = canvas.getContext("2d", {
-        willReadFrequently: true
-    });
-
+    const ctx = canvas.getContext("2d", {willReadFrequently: true});
     const rgba = ctx.getImageData(0, 0, width, height).data;
     const size = width * height;
     const chw = new Float32Array(size * 3);
@@ -960,49 +598,34 @@ async function enhanceTile(canvas) {
         chw[size * 2 + i] = rgba[i * 4 + 2] / 255;
     }
 
-    const inputTensor = new ort.Tensor(
-        "float32",
-        chw,
-        [1, 3, height, width]
-    );
-
+    const inputTensor = new ort.Tensor("float32", chw, [1, 3, height, width]);
     const feeds = {};
     feeds[session.inputNames[0]] = inputTensor;
-
     const result = await session.run(feeds);
     const output = result[session.outputNames[0]];
-
     const outHeight = output.dims[2];
     const outWidth = output.dims[3];
     const count = outWidth * outHeight;
     const pixels = new Uint8ClampedArray(count * 4);
 
     for (let i = 0; i < count; i++) {
-        pixels[i * 4] =
-            Math.round(Math.max(0, Math.min(1, output.data[i])) * 255);
-        pixels[i * 4 + 1] =
-            Math.round(Math.max(0, Math.min(1, output.data[count + i])) * 255);
-        pixels[i * 4 + 2] =
-            Math.round(Math.max(0, Math.min(1, output.data[count * 2 + i])) * 255);
+        pixels[i * 4] = Math.round(Math.max(0, Math.min(1, output.data[i])) * 255);
+        pixels[i * 4 + 1] = Math.round(Math.max(0, Math.min(1, output.data[count + i])) * 255);
+        pixels[i * 4 + 2] = Math.round(Math.max(0, Math.min(1, output.data[count * 2 + i])) * 255);
         pixels[i * 4 + 3] = 255;
     }
 
     const resultCanvas = makeCanvas(outWidth, outHeight);
-    resultCanvas.getContext("2d").putImageData(
-        new ImageData(pixels, outWidth, outHeight), 0, 0
-    );
-
+    resultCanvas.getContext("2d").putImageData(new ImageData(pixels, outWidth, outHeight), 0, 0);
     return resultCanvas;
 }
 
 /* UPSCALE COMPLETE IMAGE */
-
 async function aiUpscale(source, onProgress) {
     const width = source.width;
     const height = source.height;
     const output = makeCanvas(width * 4, height * 4);
     const ctx = output.getContext("2d");
-
     const columns = Math.ceil(width / TILE_SIZE);
     const rows = Math.ceil(height / TILE_SIZE);
     const total = columns * rows;
@@ -1014,57 +637,25 @@ async function aiUpscale(source, onProgress) {
             const tileHeight = Math.min(TILE_SIZE, height - y);
             const tile = makeCanvas(tileWidth, tileHeight);
 
-            tile.getContext("2d").drawImage(
-                source, x, y, tileWidth, tileHeight,
-                0, 0, tileWidth, tileHeight
-            );
-
+            tile.getContext("2d").drawImage(source, x, y, tileWidth, tileHeight, 0, 0, tileWidth, tileHeight);
             const enhanced = await enhanceTile(tile);
 
-            ctx.drawImage(
-                enhanced,
-                x * 4, y * 4,
-                tileWidth * 4, tileHeight * 4
-            );
-
+            ctx.drawImage(enhanced, x * 4, y * 4, tileWidth * 4, tileHeight * 4);
             completed++;
             if (onProgress) onProgress(completed / total * 100);
             await new Promise(resolve => setTimeout(resolve, 0));
         }
     }
-
     return output;
 }
 
-/* IMAGE AI */
-
+/* IMAGE AI - UPDATED */
 async function processImage(file) {
     let bitmap = null;
 
     try {
         status("READING PHOTO", "Opening your image...");
-
-        if (!file || !file.type.startsWith("image/")) {
-            throw new Error("Please select a valid image file.");
-        }
-
-        try {
-            bitmap = await createImageBitmap(file);
-        } catch (decodeError) {
-            const url = URL.createObjectURL(file);
-            try {
-                const image = new Image();
-                await new Promise((resolve, reject) => {
-                    image.onload = resolve;
-                    image.onerror = () =>
-                        reject(new Error("Image format is not supported."));
-                    image.src = url;
-                });
-                bitmap = image;
-            } finally {
-                URL.revokeObjectURL(url);
-            }
-        }
+        bitmap = await decodeImageFile(file);
 
         const originalWidth = bitmap.width || bitmap.naturalWidth;
         const originalHeight = bitmap.height || bitmap.naturalHeight;
@@ -1073,37 +664,22 @@ async function processImage(file) {
             throw new Error("Image dimensions could not be read.");
         }
 
-        const shrink = Math.min(
-            1,
-            IMAGE_MAX_SIDE / Math.max(originalWidth, originalHeight)
-        );
-
+        const shrink = Math.min(1, IMAGE_MAX_SIDE / Math.max(originalWidth, originalHeight));
         const width = Math.max(1, Math.round(originalWidth * shrink));
         const height = Math.max(1, Math.round(originalHeight * shrink));
         const source = makeCanvas(width, height);
-        const sourceContext = source.getContext("2d");
+        const sourceContext = source.getContext("2d", {willReadFrequently: true});
 
-        if (!sourceContext) {
-            throw new Error("Could not prepare image canvas.");
-        }
+        if (!sourceContext) throw new Error("Could not prepare image canvas.");
 
         sourceContext.drawImage(bitmap, 0, 0, width, height);
         status("AI MODEL", "Preparing Real-ESRGAN...");
 
-        const enhanced = await aiUpscale(
-            source,
-            percent => status(
-                "AI PHOTO ENHANCEMENT",
-                "AI is improving image details: " + Math.round(percent) + "%",
-                percent
-            )
-        );
+        const enhanced = await aiUpscale(source, percent => {
+            status("AI PHOTO ENHANCEMENT", "AI is improving image details: " + Math.round(percent) + "%", percent);
+        });
 
-        const finalMax = Math.min(
-            resolution,
-            Math.max(width, height) * 4
-        );
-
+        const finalMax = Math.min(resolution, Math.max(width, height) * 4);
         const scale = finalMax / Math.max(enhanced.width, enhanced.height);
         const finalCanvas = makeCanvas(
             Math.max(1, Math.round(enhanced.width * scale)),
@@ -1111,13 +687,9 @@ async function processImage(file) {
         );
 
         const finalContext = finalCanvas.getContext("2d");
-        if (!finalContext) {
-            throw new Error("Could not prepare output image.");
-        }
+        if (!finalContext) throw new Error("Could not prepare output image.");
 
-        finalContext.drawImage(
-            enhanced, 0, 0, finalCanvas.width, finalCanvas.height
-        );
+        finalContext.drawImage(enhanced, 0, 0, finalCanvas.width, finalCanvas.height);
 
         return await new Promise((resolve, reject) => {
             finalCanvas.toBlob(blob => {
@@ -1132,7 +704,6 @@ async function processImage(file) {
 }
 
 /* LOAD VIDEO ENGINE */
-
 async function loadEngine() {
     if (engine) return engine;
     if (engineLoading) return engineLoading;
@@ -1140,12 +711,8 @@ async function loadEngine() {
     engineLoading = (async () => {
         const instance = new FFmpeg();
         status("LOADING VIDEO ENGINE", "Preparing video engine.");
-
-        const base =
-            "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm";
-
-        const worker =
-            "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js";
+        const base = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm";
+        const worker = "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/worker.js";
 
         const [workerURL, coreURL, wasmURL] = await Promise.all([
             toBlobURL(worker, "text/javascript"),
@@ -1153,12 +720,7 @@ async function loadEngine() {
             toBlobURL(base + "/ffmpeg-core.wasm", "application/wasm")
         ]);
 
-        await instance.load({
-            classWorkerURL: workerURL,
-            coreURL,
-            wasmURL
-        });
-
+        await instance.load({classWorkerURL: workerURL, coreURL, wasmURL});
         engine = instance;
         return instance;
     })();
@@ -1171,24 +733,18 @@ async function loadEngine() {
 }
 
 /* VIDEO FRAME SEEK */
-
 function seekVideo(video, time) {
     return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => {
-            reject(new Error("Video frame reading timed out."));
-        }, 10000);
-
+        const timer = setTimeout(() => reject(new Error("Video frame reading timed out.")), 10000);
         video.addEventListener("seeked", () => {
             clearTimeout(timer);
             resolve();
-        }, { once: true });
-
+        }, {once: true});
         video.currentTime = time;
     });
 }
 
 /* VIDEO AI */
-
 async function processVideo(file) {
     const video = document.createElement("video");
     const url = URL.createObjectURL(file);
@@ -1199,32 +755,20 @@ async function processVideo(file) {
     try {
         await new Promise((resolve, reject) => {
             video.onloadedmetadata = resolve;
-            video.onerror = () =>
-                reject(new Error("Video could not be opened."));
+            video.onerror = () => reject(new Error("Video could not be opened."));
         });
 
-        if (!video.videoWidth || !Number.isFinite(video.duration)) {
-            throw new Error("Invalid video.");
-        }
-
+        if (!video.videoWidth || !Number.isFinite(video.duration)) throw new Error("Invalid video.");
         if (video.duration > VIDEO_MAX_SECONDS) {
-            throw new Error(
-                "For phone safety, AI video processing is currently limited to 3 seconds. Please trim your video."
-            );
+            throw new Error("For phone safety, AI video processing is currently limited to 3 seconds. Please trim your video.");
         }
 
         const ff = await loadEngine();
-
-        const shrink = Math.min(
-            1,
-            VIDEO_MAX_SIDE / Math.max(video.videoWidth, video.videoHeight)
-        );
-
+        const shrink = Math.min(1, VIDEO_MAX_SIDE / Math.max(video.videoWidth, video.videoHeight));
         const width = Math.max(2, Math.round(video.videoWidth * shrink));
         const height = Math.max(2, Math.round(video.videoHeight * shrink));
         const frameCanvas = makeCanvas(width, height);
         const ctx = frameCanvas.getContext("2d");
-
         const total = Math.max(1, Math.ceil(video.duration * VIDEO_FPS));
         const originalName = "azervision_original.mp4";
         const outputName = "azervision_ai_video.mp4";
@@ -1232,30 +776,17 @@ async function processVideo(file) {
         for (let i = 0; i < total; i++) {
             const time = Math.min(video.duration - 0.02, i / VIDEO_FPS);
             await seekVideo(video, time);
-
             ctx.drawImage(video, 0, 0, width, height);
 
-            const enhanced = await aiUpscale(
-                frameCanvas,
-                percent => status(
-                    "AI VIDEO ENHANCEMENT",
-                    `Enhancing frame ${i + 1} of ${total}.`,
-                    ((i + percent / 100) / total) * 85
-                )
-            );
-
-            const blob = await new Promise((resolve, reject) => {
-                enhanced.toBlob(result => {
-                    if (result) resolve(result);
-                    else reject(new Error("Frame export failed."));
-                }, "image/png");
+            const enhanced = await aiUpscale(frameCanvas, percent => {
+                status("AI VIDEO ENHANCEMENT", `Enhancing frame ${i + 1} of ${total}.`, ((i + percent / 100) / total) * 85);
             });
 
-            await ff.writeFile(
-                `azframe${String(i).padStart(4, "0")}.png`,
-                new Uint8Array(await blob.arrayBuffer())
-            );
+            const blob = await new Promise((resolve, reject) => {
+                enhanced.toBlob(result => result ? resolve(result) : reject(new Error("Frame export failed.")), "image/png");
+            });
 
+            await ff.writeFile(`azframe${String(i).padStart(4, "0")}.png`, new Uint8Array(await blob.arrayBuffer()));
             await new Promise(resolve => setTimeout(resolve, 0));
         }
 
@@ -1285,16 +816,10 @@ async function processVideo(file) {
         const data = await ff.readFile(outputName);
 
         for (let i = 0; i < total; i++) {
-            try {
-                await ff.deleteFile(`azframe${String(i).padStart(4, "0")}.png`);
-            } catch (e) {}
+            try { await ff.deleteFile(`azframe${String(i).padStart(4, "0")}.png`); } catch (e) {}
         }
 
-        try {
-            await ff.deleteFile(originalName);
-            await ff.deleteFile(outputName);
-        } catch (e) {}
-
+        try { await ff.deleteFile(originalName); await ff.deleteFile(outputName); } catch (e) {}
         return new Blob([data], {type: "video/mp4"});
 
     } finally {
@@ -1303,17 +828,14 @@ async function processVideo(file) {
 }
 
 /* SHOW RESULT */
-
 function showResult(blob, type) {
     clearResult();
     resultURL = URL.createObjectURL(blob);
     after.innerHTML = "";
 
-    const element = document.createElement(
-        type === "image" ? "img" : "video"
-    );
-
+    const element = document.createElement(type === "image" ? "img" : "video");
     element.src = resultURL;
+
     if (type === "video") {
         element.controls = true;
         element.playsInline = true;
@@ -1321,20 +843,15 @@ function showResult(blob, type) {
 
     after.appendChild(element);
     downloadBtn.href = resultURL;
-    downloadBtn.download = type === "image"
-        ? "AzerVision_AI_Enhanced.png"
-        : "AzerVision_AI_Enhanced.mp4";
+    downloadBtn.download = type === "image" ? "AzerVision_AI_Enhanced.png" : "AzerVision_AI_Enhanced.mp4";
     downloadBtn.style.display = "block";
-
     status("AI ENHANCEMENT COMPLETE", "Your enhanced media is ready.", 100);
 }
 
-/* PREMIUM SUBSCRIPTION SYSTEM */
-
+/* PREMIUM SUBSCRIPTION */
 const premiumOverlay = $("premiumOverlay");
 const premiumToast = $("premiumToast");
 const premiumClose = $("premiumClose");
-
 let premiumToastTimer = null;
 
 function openPremium() {
@@ -1348,45 +865,28 @@ function closePremium() {
 premiumClose.addEventListener("click", closePremium);
 
 premiumOverlay.addEventListener("click", event => {
-    if (event.target === premiumOverlay) {
-        closePremium();
-    }
+    if (event.target === premiumOverlay) closePremium();
 });
 
 document.querySelectorAll(".premium-option").forEach(option => {
     option.addEventListener("click", () => {
-
         closePremium();
-
         clearTimeout(premiumToastTimer);
-
-        premiumToast.innerHTML = `
-            <strong>Seçiminiz alındı!</strong><br>
-            En geç 24 saat içerisinde sizinle iletişime geçilecektir.
-        `;
-
+        premiumToast.innerHTML = "<strong>Seçiminiz alındı!</strong><br>En geç 24 saat içerisinde sizinle iletişime geçilecektir.";
         premiumToast.classList.add("show");
-
-        premiumToastTimer = setTimeout(() => {
-            premiumToast.classList.remove("show");
-        }, 2800);
-
+        premiumToastTimer = setTimeout(() => premiumToast.classList.remove("show"), 2800);
     });
 });
 
 /* MAIN PROCESS BUTTON */
-
 processBtn.addEventListener("click", async () => {
-
     if (!currentFile || busy || methodBusy) return;
 
-    // Video: open subscription window only
     if (mediaType === "video") {
         openPremium();
         return;
     }
 
-    // Photo: normal AI processing
     busy = true;
     processBtn.disabled = true;
     downloadBtn.style.display = "none";
@@ -1395,15 +895,9 @@ processBtn.addEventListener("click", async () => {
     try {
         const result = await processImage(currentFile);
         showResult(result, "image");
-
     } catch (error) {
-        console.error(error);
-
-        status(
-            "PROCESSING FAILED",
-            error.message || "Something went wrong. Check your connection."
-        );
-
+        console.error("AzerVision image processing error:", error);
+        status("PROCESSING FAILED", error.message || "Something went wrong. Check your connection.");
     } finally {
         busy = false;
         processBtn.disabled = false;
@@ -1411,69 +905,67 @@ processBtn.addEventListener("click", async () => {
 });
 
 /* COMPARISON SLIDER */
-
 $("compareRange").addEventListener("input", event => {
     afterLayer.style.width = event.target.value + "%";
 });
 
 /* PRESETS */
-
 const presets = {
     CC: [
-        ["Clean CC", "Clean and balanced color correction."],
-        ["Soft CC", "Soft tones for a smooth visual look."],
-        ["Dark CC", "Deep shadows and a darker mood."],
-        ["Bright CC", "A brighter and clearer color style."],
-        ["Natural CC", "Natural-looking color correction."],
-        ["Cinematic CC", "Cinematic contrast and tone."],
-        ["Warm CC", "Warm color atmosphere."],
-        ["Cold CC", "Cool-toned color atmosphere."],
-        ["Contrast CC", "Stronger contrast and definition."],
-        ["Vintage CC", "A classic vintage-inspired look."],
-        ["Moody CC", "A moody and atmospheric color style."],
-        ["Sharp CC", "Crisp-looking color correction."]
+        ["Clean CC","Clean and balanced color correction."],
+        ["Soft CC","Soft tones for a smooth visual look."],
+        ["Dark CC","Deep shadows and a darker mood."],
+        ["Bright CC","A brighter and clearer color style."],
+        ["Natural CC","Natural-looking color correction."],
+        ["Cinematic CC","Cinematic contrast and tone."],
+        ["Warm CC","Warm color atmosphere."],
+        ["Cold CC","Cool-toned color atmosphere."],
+        ["Contrast CC","Stronger contrast and definition."],
+        ["Vintage CC","A classic vintage-inspired look."],
+        ["Moody CC","A moody and atmospheric color style."],
+        ["Sharp CC","Crisp-looking color correction."]
     ],
     EFFECTS: [
-        ["Glow Effects", "Glow effect preset collection."],
-        ["Flash Effects", "Flash transition and effect collection."],
-        ["Blur Effects", "Blur effect preset collection."],
-        ["Motion Effects", "Motion-based editing effects."],
-        ["Light Effects", "Light and glow visual effects."],
-        ["Zoom Effects", "Zoom-style editing effects."],
-        ["RGB Effects", "RGB-inspired visual effects."],
-        ["Overlay Effects", "Overlay effect collection."],
-        ["Velocity Effects", "Velocity editing effect collection."],
-        ["Transition Effects", "Transition preset collection."],
-        ["Glitch Effects", "Glitch-inspired visual effects."],
-        ["Focus Effects", "Focus and depth-style effects."]
+        ["Glow Effects","Glow effect preset collection."],
+        ["Flash Effects","Flash transition and effect collection."],
+        ["Blur Effects","Blur effect preset collection."],
+        ["Motion Effects","Motion-based editing effects."],
+        ["Light Effects","Light and glow visual effects."],
+        ["Zoom Effects","Zoom-style editing effects."],
+        ["RGB Effects","RGB-inspired visual effects."],
+        ["Overlay Effects","Overlay effect collection."],
+        ["Velocity Effects","Velocity editing effect collection."],
+        ["Transition Effects","Transition preset collection."],
+        ["Glitch Effects","Glitch-inspired visual effects."],
+        ["Focus Effects","Focus and depth-style effects."]
     ],
     SHAKE: [
-        ["Smooth Shake", "Smooth movement shake presets."],
-        ["Velocity Shake", "Shake presets for velocity edits."],
-        ["Impact Shake", "Stronger impact-style shake."],
-        ["Beat Shake", "Beat-synced shake collection."],
-        ["Soft Shake", "Subtle camera movement."],
-        ["Fast Shake", "Quick movement shake presets."],
-        ["Rotation Shake", "Rotation-based shake presets."],
-        ["Zoom Shake", "Zoom movement shake presets."],
-        ["3D Shake", "3D-style movement presets."],
-        ["Mini Shake", "Light and subtle shake."],
-        ["Dynamic Shake", "Dynamic movement collection."],
-        ["Custom Shake", "Custom shake preset collection."]
+        ["Smooth Shake","Smooth movement shake presets."],
+        ["Velocity Shake","Shake presets for velocity edits."],
+        ["Impact Shake","Stronger impact-style shake."],
+        ["Beat Shake","Beat-synced shake collection."],
+        ["Soft Shake","Subtle camera movement."],
+        ["Fast Shake","Quick movement shake presets."],
+        ["Rotation Shake","Rotation-based shake presets."],
+        ["Zoom Shake","Zoom movement shake presets."],
+        ["3D Shake","3D-style movement presets."],
+        ["Mini Shake","Light and subtle shake."],
+        ["Dynamic Shake","Dynamic movement collection."],
+        ["Custom Shake","Custom shake preset collection."]
     ],
     COLORING: [
-        ["Cinematic Color", "Cinematic color preset collection."],
-        ["Natural Color", "Natural color tones."],
-        ["Warm Coloring", "Warm visual color style."],
-        ["Cold Coloring", "Cool visual color style."],
-        ["Dark Coloring", "Dark cinematic color style."],
-        ["Bright Coloring", "Bright color preset collection."],
-        ["Vintage Coloring", "Vintage-inspired colors."],
-        ["Soft Coloring", "Soft color atmosphere."],
-        ["High Contrast", "High-contrast color style."],
-        ["Muted Coloring", "Muted color tones."],
-        ["Golden Coloring", "Golden color atmosphere."],
-        ["Monochrome", "Monochrome color preset collection."]
+        ["Cinematic Color","Cinematic color preset collection."],
+        ["Natural Color","Natural color tones."],
+        ["Warm Coloring","Warm visual color style."],
+        ["Cold Coloring","Cool visual color style."],
+        ["Dark Coloring","Dark cinematic color style."],
+        ["Bright Coloring","Bright color preset collection."],
+        ["Vintage Coloring","Vintage-inspired colors."],
+        ["Soft Coloring","Soft color atmosphere."],
+        ["High Contrast","High-contrast color style."],
+        ["Muted Coloring","Muted color tones."],
+        ["Golden Coloring","Golden color atmosphere."],
+        ["Monochrome","Monochrome color preset collection."]
     ]
 };
 
@@ -1484,22 +976,17 @@ function renderPresets(category) {
     presets[category].forEach((item, index) => {
         const card = document.createElement("article");
         card.className = "preset-card";
-
         const preview = document.createElement("div");
         preview.className = "preview";
         preview.textContent = "PREVIEW " + String(index + 1).padStart(2, "0");
-
         const title = document.createElement("h3");
         title.textContent = item[0];
-
         const desc = document.createElement("p");
         desc.textContent = item[1];
-
         const button = document.createElement("button");
         button.className = "download";
         button.textContent = "FILE COMING SOON";
         button.disabled = true;
-
         card.append(preview, title, desc, button);
         grid.appendChild(card);
     });
@@ -1507,9 +994,7 @@ function renderPresets(category) {
 
 document.querySelectorAll(".category-tab").forEach(tab => {
     tab.addEventListener("click", () => {
-        document.querySelectorAll(".category-tab").forEach(x =>
-            x.classList.remove("active")
-        );
+        document.querySelectorAll(".category-tab").forEach(x => x.classList.remove("active"));
         tab.classList.add("active");
         renderPresets(tab.dataset.category);
     });
@@ -1518,7 +1003,6 @@ document.querySelectorAll(".category-tab").forEach(tab => {
 renderPresets("CC");
 
 /* AZERMETHOD FILE HANDLING */
-
 function methodStatus(title, message) {
     $("methodStatus").style.display = "block";
     $("methodStatusTitle").textContent = title;
@@ -1528,7 +1012,6 @@ function methodStatus(title, message) {
 function clearMethodResult() {
     $("methodResult").style.display = "none";
     $("methodDownload").removeAttribute("href");
-
     if (methodResultURL) {
         URL.revokeObjectURL(methodResultURL);
         methodResultURL = null;
@@ -1539,9 +1022,7 @@ $("methodInput").addEventListener("change", () => {
     const file = $("methodInput").files?.[0];
     if (!file) return;
 
-    const extensionOK = /\.(mp4|mov)$/i.test(file.name);
-
-    if (!extensionOK) {
+    if (!/\.(mp4|mov)$/i.test(file.name)) {
         alert("Please select an MP4 or MOV video.");
         $("methodInput").value = "";
         return;
@@ -1549,17 +1030,12 @@ $("methodInput").addEventListener("change", () => {
 
     if (methodURL) URL.revokeObjectURL(methodURL);
     clearMethodResult();
-
     methodFile = file;
     methodURL = URL.createObjectURL(file);
-
     $("methodVideo").src = methodURL;
     $("methodVideo").style.display = "block";
-
     $("methodFileInfo").style.display = "block";
-    $("methodFileInfo").textContent =
-        file.name + " · " + (file.size / 1048576).toFixed(2) + " MB";
-
+    $("methodFileInfo").textContent = file.name + " · " + (file.size / 1048576).toFixed(2) + " MB";
     $("methodProcess").style.display = "block";
     $("methodProcess").disabled = false;
     $("methodProcess").textContent = "PREPARE VIDEO";
@@ -1567,7 +1043,6 @@ $("methodInput").addEventListener("change", () => {
 });
 
 /* AZERMETHOD PROCESSING */
-
 $("methodProcess").addEventListener("click", async () => {
     if (!methodFile || methodBusy || busy) return;
 
@@ -1579,15 +1054,11 @@ $("methodProcess").addEventListener("click", async () => {
 
     let ff = null;
     let logHandler = null;
-    let inputName = "azermethod_input.mp4";
-    let outputName = "azermethod_output.mp4";
+    const inputName = "azermethod_input.mp4";
+    const outputName = "azermethod_output.mp4";
 
     try {
-        methodStatus(
-            "CHECKING VIDEO",
-            "Reading video dimensions and duration..."
-        );
-
+        methodStatus("CHECKING VIDEO", "Reading video dimensions and duration...");
         const checkVideo = document.createElement("video");
         const checkURL = URL.createObjectURL(methodFile);
         checkVideo.preload = "metadata";
@@ -1595,31 +1066,19 @@ $("methodProcess").addEventListener("click", async () => {
 
         await new Promise((resolve, reject) => {
             checkVideo.onloadedmetadata = resolve;
-            checkVideo.onerror = () =>
-                reject(new Error("This video could not be opened."));
+            checkVideo.onerror = () => reject(new Error("This video could not be opened."));
         });
 
         const width = checkVideo.videoWidth;
         const height = checkVideo.videoHeight;
-
         URL.revokeObjectURL(checkURL);
 
-        if (!width || !height) {
-            throw new Error("Could not read the video dimensions.");
+        if (!width || !height) throw new Error("Could not read the video dimensions.");
+        if (Math.max(width, height) > 1920 || Math.min(width, height) > 1080) {
+            throw new Error("This video is above the AzerMethod 1080p limit. Please export it at 1080p or lower.");
         }
 
-        if (Math.max(width, height) > 1920 ||
-            Math.min(width, height) > 1080) {
-            throw new Error(
-                "This video is above the AzerMethod 1080p limit. Please export it at 1080p or lower."
-            );
-        }
-
-        methodStatus(
-            "LOADING VIDEO ENGINE",
-            "The video engine may take a little time to load on first use."
-        );
-
+        methodStatus("LOADING VIDEO ENGINE", "The video engine may take a little time to load on first use.");
         ff = await loadEngine();
 
         const logLines = [];
@@ -1628,42 +1087,24 @@ $("methodProcess").addEventListener("click", async () => {
         };
         ff.on("log", logHandler);
 
-        methodStatus(
-            "CHECKING FRAME RATE",
-            "Reading the original video information..."
-        );
-
+        methodStatus("CHECKING FRAME RATE", "Reading the original video information...");
         await ff.writeFile(inputName, await fetchFile(methodFile));
 
-        try {
-            await ff.exec(["-i", inputName]);
-        } catch (e) {}
+        try { await ff.exec(["-i", inputName]); } catch (e) {}
 
         const logText = logLines.join("\n");
-        const fpsMatches = [
-            ...logText.matchAll(/(\d+(?:\.\d+)?)\s*fps/gi)
-        ];
+        const fpsMatches = [...logText.matchAll(/(\d+(?:\.\d+)?)\s*fps/gi)];
 
         if (!fpsMatches.length) {
-            throw new Error(
-                "The video's FPS could not be verified. Try exporting it as a standard MP4 video."
-            );
+            throw new Error("The video's FPS could not be verified. Try exporting it as a standard MP4 video.");
         }
 
-        const fpsValues = fpsMatches.map(match => Number(match[1]));
-        const detectedFPS = Math.max(...fpsValues);
-
+        const detectedFPS = Math.max(...fpsMatches.map(match => Number(match[1])));
         if (detectedFPS > 60.01) {
-            throw new Error(
-                "This video is above the 60 FPS limit. Please export it at 60 FPS or lower."
-            );
+            throw new Error("This video is above the 60 FPS limit. Please export it at 60 FPS or lower.");
         }
 
-        methodStatus(
-            "PREPARING MP4",
-            "Copying the original video and audio streams without re-encoding..."
-        );
-
+        methodStatus("PREPARING MP4", "Copying the original video and audio streams without re-encoding...");
         await ff.exec([
             "-i", inputName,
             "-map", "0:v:0",
@@ -1675,11 +1116,7 @@ $("methodProcess").addEventListener("click", async () => {
             outputName
         ]);
 
-        methodStatus(
-            "FINALIZING",
-            "Preparing your download..."
-        );
-
+        methodStatus("FINALIZING", "Preparing your download...");
         const data = await ff.readFile(outputName);
         const blob = new Blob([data], {type: "video/mp4"});
 
@@ -1688,38 +1125,28 @@ $("methodProcess").addEventListener("click", async () => {
         $("methodDownload").download = "AzerMethod_Prepared.mp4";
         $("methodResult").style.display = "block";
 
-        methodStatus(
-            "COMPLETE",
-            "Your video was prepared. Original video stream was not re-encoded."
-        );
+        methodStatus("COMPLETE", "Your video was prepared. Original video stream was not re-encoded.");
 
         try { await ff.deleteFile(inputName); } catch (e) {}
         try { await ff.deleteFile(outputName); } catch (e) {}
 
     } catch (error) {
         console.error("AzerMethod error:", error);
-
-        methodStatus(
-            "PREPARATION FAILED",
-            error.message || "Something went wrong. Please try another MP4 video."
-        );
+        methodStatus("PREPARATION FAILED", error.message || "Something went wrong. Please try another MP4 video.");
 
         if (ff) {
             try { await ff.deleteFile(inputName); } catch (e) {}
             try { await ff.deleteFile(outputName); } catch (e) {}
         }
-
     } finally {
         if (ff && logHandler) {
             try { ff.off("log", logHandler); } catch (e) {}
         }
-
         methodBusy = false;
         button.disabled = false;
         button.textContent = "PREPARE VIDEO";
     }
 });
-
 </script>
 </body>
 </html>
