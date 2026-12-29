@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -268,6 +269,148 @@ border:1px solid #ffffff20;border-radius:10px;
 background:#ffffff08;color:#bbb;font-size:12px;line-height:1.6
 }
 .method-status strong{display:block;margin-bottom:6px;color:#eee}
+
+/* PREMIUM SUBSCRIPTION */
+
+.premium-overlay{
+display:none;
+position:fixed;
+inset:0;
+z-index:9999;
+background:#000c;
+backdrop-filter:blur(9px);
+align-items:center;
+justify-content:center;
+padding:18px;
+}
+.premium-overlay.show{display:flex}
+.premium-modal{
+position:relative;
+width:100%;
+max-width:390px;
+padding:26px 21px;
+border:1px solid #ffffff25;
+border-radius:19px;
+background:linear-gradient(145deg,#202020,#0b0b0b);
+box-shadow:0 20px 70px #000b;
+animation:premiumAppear .25s ease;
+}
+@keyframes premiumAppear{
+from{opacity:0;transform:translateY(12px) scale(.97)}
+to{opacity:1;transform:translateY(0) scale(1)}
+}
+.premium-close{
+position:absolute;
+top:13px;
+right:15px;
+border:0;
+background:transparent;
+color:#888;
+font-size:24px;
+}
+.premium-header{
+text-align:center;
+margin-bottom:23px;
+}
+.premium-logo{
+font-size:23px;
+font-weight:900;
+letter-spacing:1px;
+margin-bottom:17px;
+}
+.premium-logo span{color:#999}
+.premium-tag{
+display:inline-block;
+color:#aaa;
+font-size:9px;
+letter-spacing:2px;
+margin-bottom:10px;
+}
+.premium-header h2{
+font-size:21px;
+margin-bottom:9px;
+}
+.premium-header p{
+color:#999;
+font-size:12px;
+line-height:1.6;
+}
+.premium-options{
+display:grid;
+gap:11px;
+}
+.premium-option{
+width:100%;
+padding:17px;
+text-align:left;
+border:1px solid #ffffff25;
+border-radius:11px;
+background:#ffffff08;
+transition:.2s;
+}
+.premium-option:active{
+background:#ffffff18;
+}
+.premium-option:hover{
+border-color:#aaa;
+background:#ffffff10;
+}
+.premium-option-top{
+display:flex;
+align-items:center;
+justify-content:space-between;
+margin-bottom:9px;
+}
+.premium-option-name{
+font-size:13px;
+font-weight:800;
+}
+.premium-option-price{
+font-size:24px;
+font-weight:900;
+}
+.premium-option-desc{
+font-size:11px;
+color:#888;
+}
+.premium-advantage{
+font-size:9px;
+color:#ddd;
+border:1px solid #ffffff30;
+padding:5px 8px;
+border-radius:20px;
+}
+.premium-footnote{
+text-align:center;
+color:#777;
+font-size:10px;
+line-height:1.6;
+margin-top:17px;
+}
+.premium-toast{
+display:none;
+position:fixed;
+z-index:10001;
+left:50%;
+bottom:25px;
+transform:translateX(-50%);
+width:calc(100% - 35px);
+max-width:390px;
+padding:17px;
+text-align:center;
+border:1px solid #ffffff25;
+border-radius:11px;
+background:#1b1b1b;
+box-shadow:0 10px 35px #0009;
+color:#eee;
+font-size:12px;
+line-height:1.6;
+}
+.premium-toast.show{
+display:block;
+animation:premiumAppear .2s ease;
+}
+
 footer{text-align:center;color:#666;font-size:11px;padding:25px}
 
 @media(max-width:600px){
@@ -431,7 +574,6 @@ main{padding-top:32px}
 <div class="preset-grid" id="presetGrid"></div>
 </section>
 
-<!-- AZERMETHOD VIEW -->
 <section class="view" id="methodView">
 <div class="method-hero">
 <div class="method-badge">AZERVISION TOOL</div>
@@ -498,6 +640,53 @@ AzerMethod remuxes the video into an MP4 container and uses stream copy. It does
 </div>
 </section>
 </main>
+
+<!-- PREMIUM SUBSCRIPTION WINDOW -->
+
+<div class="premium-overlay" id="premiumOverlay">
+<div class="premium-modal">
+
+<button class="premium-close" id="premiumClose" aria-label="Close">×</button>
+
+<div class="premium-header">
+<div class="premium-logo">Azer<span>Vision</span></div>
+<span class="premium-tag">PREMIUM MEMBERSHIP</span>
+<h2>Tüm özelliklerin kilidini açın!</h2>
+<p>AzerVision Premium aboneliğiyle tüm özelliklerden yararlanın.</p>
+</div>
+
+<div class="premium-options">
+
+<button class="premium-option" data-plan="monthly">
+<div class="premium-option-top">
+<span class="premium-option-name">Aylık Abonelik</span>
+</div>
+<div class="premium-option-price">50 TL</div>
+<div class="premium-option-desc">1 aylık abonelik</div>
+</button>
+
+<button class="premium-option" data-plan="yearly">
+<div class="premium-option-top">
+<span class="premium-option-name">Yıllık Abonelik</span>
+<span class="premium-advantage">AVANTAJLI</span>
+</div>
+<div class="premium-option-price">150 TL</div>
+<div class="premium-option-desc">12 aylık abonelik</div>
+</button>
+
+</div>
+
+<p class="premium-footnote">
+Abonelik seçiminizi yaparak talebinizi iletebilirsiniz.
+</p>
+
+</div>
+</div>
+
+<div class="premium-toast" id="premiumToast">
+<strong>Seçiminiz alındı!</strong><br>
+En geç 24 saat içerisinde sizinle iletişime geçilecektir.
+</div>
 
 <footer>© 2026 AzerVision · All features free<br>We value privacy.</footer>
 
@@ -1140,28 +1329,81 @@ function showResult(blob, type) {
     status("AI ENHANCEMENT COMPLETE", "Your enhanced media is ready.", 100);
 }
 
+/* PREMIUM SUBSCRIPTION SYSTEM */
+
+const premiumOverlay = $("premiumOverlay");
+const premiumToast = $("premiumToast");
+const premiumClose = $("premiumClose");
+
+let premiumToastTimer = null;
+
+function openPremium() {
+    premiumOverlay.classList.add("show");
+}
+
+function closePremium() {
+    premiumOverlay.classList.remove("show");
+}
+
+premiumClose.addEventListener("click", closePremium);
+
+premiumOverlay.addEventListener("click", event => {
+    if (event.target === premiumOverlay) {
+        closePremium();
+    }
+});
+
+document.querySelectorAll(".premium-option").forEach(option => {
+    option.addEventListener("click", () => {
+
+        closePremium();
+
+        clearTimeout(premiumToastTimer);
+
+        premiumToast.innerHTML = `
+            <strong>Seçiminiz alındı!</strong><br>
+            En geç 24 saat içerisinde sizinle iletişime geçilecektir.
+        `;
+
+        premiumToast.classList.add("show");
+
+        premiumToastTimer = setTimeout(() => {
+            premiumToast.classList.remove("show");
+        }, 2800);
+
+    });
+});
+
 /* MAIN PROCESS BUTTON */
 
 processBtn.addEventListener("click", async () => {
+
     if (!currentFile || busy || methodBusy) return;
 
+    // Video: open subscription window only
+    if (mediaType === "video") {
+        openPremium();
+        return;
+    }
+
+    // Photo: normal AI processing
     busy = true;
     processBtn.disabled = true;
     downloadBtn.style.display = "none";
     $("progressFill").style.width = "0%";
 
     try {
-        const result = mediaType === "image"
-            ? await processImage(currentFile)
-            : await processVideo(currentFile);
+        const result = await processImage(currentFile);
+        showResult(result, "image");
 
-        showResult(result, mediaType);
     } catch (error) {
         console.error(error);
+
         status(
             "PROCESSING FAILED",
             error.message || "Something went wrong. Check your connection."
         );
+
     } finally {
         busy = false;
         processBtn.disabled = false;
@@ -1393,12 +1635,9 @@ $("methodProcess").addEventListener("click", async () => {
 
         await ff.writeFile(inputName, await fetchFile(methodFile));
 
-        // FFmpeg reports stream details while opening the input.
         try {
             await ff.exec(["-i", inputName]);
-        } catch (e) {
-            // FFmpeg returns a non-zero result for an information-only command.
-        }
+        } catch (e) {}
 
         const logText = logLines.join("\n");
         const fpsMatches = [
