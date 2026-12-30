@@ -6,6 +6,117 @@
 <meta name="theme-color" content="#080808">
 <title>AzerVision</title>
 
+/* AZERVISION ACCESS CODE SYSTEM */
+
+const FREE_ACCESS_CODE = "62947104772";
+const FREE_ACCESS_KEY = "azervision_free_access";
+
+const premiumOptions = document.getElementById("premiumOverlay")
+    .querySelector(".premium-options");
+
+const accessArea = document.createElement("div");
+accessArea.id = "accessArea";
+accessArea.style.cssText = "display:grid;gap:10px;margin-bottom:17px;";
+
+accessArea.innerHTML = `
+    <input id="accessCodeInput"
+        type="password"
+        inputmode="numeric"
+        maxlength="11"
+        placeholder="ENTER ACCESS CODE"
+        style="width:100%;padding:14px;background:#0008;color:white;border:1px solid #ffffff30;border-radius:9px;text-align:center;letter-spacing:2px;">
+
+    <button id="accessUnlock"
+        style="padding:14px;background:linear-gradient(110deg,#eee,#999);color:#111;border:0;border-radius:9px;font-weight:900;">
+        UNLOCK FREE ACCESS
+    </button>
+
+    <button id="accessSkip"
+        style="padding:12px;background:#ffffff08;color:#aaa;border:1px solid #ffffff25;border-radius:9px;">
+        SKIP
+    </button>
+
+    <p id="accessError" style="display:none;color:#ff7777;text-align:center;font-size:11px;">
+        Incorrect access code. Please try again.
+    </p>
+`;
+
+premiumOptions.parentElement.insertBefore(accessArea, premiumOptions);
+
+function showAccessScreen() {
+    accessArea.style.display = "grid";
+    premiumOptions.style.display = "none";
+    document.getElementById("accessCodeInput").value = "";
+    document.getElementById("accessError").style.display = "none";
+}
+
+function showPremiumOptions() {
+    accessArea.style.display = "none";
+    premiumOptions.style.display = "grid";
+}
+
+async function runFreeEnhancement() {
+    if (!currentFile || busy || methodBusy) return;
+
+    busy = true;
+    processBtn.disabled = true;
+    processBtn.textContent = "PROCESSING...";
+
+    try {
+        const result = mediaType === "image"
+            ? await processImage(currentFile)
+            : await processVideo(currentFile);
+
+        showResult(result, mediaType);
+    } catch (error) {
+        console.error(error);
+        status("PROCESSING FAILED", error.message || "Please try again.");
+    } finally {
+        busy = false;
+        processBtn.disabled = false;
+        processBtn.textContent = "AI ENHANCE " + mediaType.toUpperCase();
+    }
+}
+
+document.getElementById("accessUnlock").addEventListener("click", async () => {
+    const entered = document.getElementById("accessCodeInput").value.trim();
+
+    if (entered !== FREE_ACCESS_CODE) {
+        document.getElementById("accessError").style.display = "block";
+        return;
+    }
+
+    localStorage.setItem(FREE_ACCESS_KEY, "unlocked");
+    closePremium();
+    await runFreeEnhancement();
+});
+
+document.getElementById("accessCodeInput").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        document.getElementById("accessUnlock").click();
+    }
+});
+
+document.getElementById("accessSkip").addEventListener("click", showPremiumOptions);
+
+/* Override the original PROCESS MEDIA click */
+processBtn.addEventListener("click", event => {
+    event.stopImmediatePropagation();
+    event.preventDefault();
+
+    if (!currentFile || busy || methodBusy) return;
+
+    if (localStorage.getItem(FREE_ACCESS_KEY) === "unlocked") {
+        runFreeEnhancement();
+    } else {
+        showAccessScreen();
+        openPremium();
+    }
+}, true);
+
+/* Show the access screen whenever Premium opens */
+premiumClose.addEventListener("click", showAccessScreen);
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:radial-gradient(ellipse at 50% -20%,#292929,transparent 48%),#080808;color:#f4f4f4;font-family:Arial,sans-serif;min-height:100vh}
