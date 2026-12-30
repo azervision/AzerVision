@@ -133,82 +133,16 @@ main{width:min(1050px,92%);margin:auto;padding:48px 0 60px}
 footer{text-align:center;color:#666;font-size:11px;padding:25px}
 
 /* STARTUP ACCESS VERIFICATION */
-.access-overlay{
-position:fixed;
-inset:0;
-z-index:20000;
-display:flex;
-align-items:center;
-justify-content:center;
-padding:20px;
-background:#000e;
-backdrop-filter:blur(14px);
-transition:opacity .3s ease;
-}
-.access-modal{
-width:100%;
-max-width:370px;
-padding:27px 22px;
-text-align:center;
-border:1px solid #ffffff30;
-border-radius:18px;
-background:linear-gradient(145deg,#242424,#090909);
-box-shadow:0 20px 70px #000b;
-}
-.access-logo{
-font-size:25px;
-font-weight:900;
-letter-spacing:1px;
-margin-bottom:12px;
-}
+.access-overlay{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:20px;background:#000e;backdrop-filter:blur(14px);transition:opacity .3s ease}
+.access-modal{width:100%;max-width:370px;padding:27px 22px;text-align:center;border:1px solid #ffffff30;border-radius:18px;background:linear-gradient(145deg,#242424,#090909);box-shadow:0 20px 70px #000b}
+.access-logo{font-size:25px;font-weight:900;letter-spacing:1px;margin-bottom:12px}
 .access-logo span{color:#999}
-.access-description{
-color:#999;
-font-size:12px;
-line-height:1.6;
-margin-bottom:20px;
-}
-.access-input{
-width:100%;
-padding:15px;
-text-align:center;
-color:white;
-background:#ffffff08;
-border:1px solid #ffffff30;
-border-radius:9px;
-outline:none;
-letter-spacing:3px;
-}
+.access-description{color:#999;font-size:12px;line-height:1.6;margin-bottom:20px}
+.access-input{width:100%;padding:15px;text-align:center;color:white;background:#ffffff08;border:1px solid #ffffff30;border-radius:9px;outline:none;letter-spacing:3px}
 .access-input:focus{border-color:#aaa}
-.access-button{
-width:100%;
-padding:14px;
-margin-top:11px;
-border:0;
-border-radius:9px;
-background:linear-gradient(110deg,#eee,#999);
-color:#111;
-font-weight:900;
-letter-spacing:1px;
-}
-.access-skip{
-width:100%;
-padding:12px;
-margin-top:9px;
-background:#ffffff08;
-border:1px solid #ffffff20;
-border-radius:9px;
-color:#aaa;
-font-size:12px;
-}
-.access-message{
-display:none;
-font-size:13px;
-font-weight:900;
-letter-spacing:1px;
-line-height:1.6;
-padding:18px 5px;
-}
+.access-button{width:100%;padding:14px;margin-top:11px;border:0;border-radius:9px;background:linear-gradient(110deg,#eee,#999);color:#111;font-weight:900;letter-spacing:1px}
+.access-skip{width:100%;padding:12px;margin-top:9px;background:#ffffff08;border:1px solid #ffffff20;border-radius:9px;color:#aaa;font-size:12px}
+.access-message{display:none;font-size:13px;font-weight:900;letter-spacing:1px;line-height:1.6;padding:18px 5px}
 .access-message.success{color:#ddd}
 .access-message.normal{color:#aaa}
 
@@ -236,7 +170,6 @@ main{padding-top:32px}
 
 <body>
 
-<!-- STARTUP ACCESS VERIFICATION -->
 <div class="access-overlay" id="accessOverlay">
     <div class="access-modal">
         <div id="accessForm">
@@ -244,26 +177,12 @@ main{padding-top:32px}
             <p class="access-description">
                 Enter your access code to continue. You can also skip this step and use the current version.
             </p>
-            <input
-                class="access-input"
-                id="accessCodeInput"
-                type="password"
-                inputmode="numeric"
-                maxlength="11"
-                placeholder="ENTER ACCESS CODE"
-                autocomplete="off"
-            >
+            <input class="access-input" id="accessCodeInput" type="password" inputmode="numeric" maxlength="11" placeholder="ENTER ACCESS CODE" autocomplete="off">
             <button class="access-button" id="accessVerify">VERIFY ACCESS</button>
             <button class="access-skip" id="accessSkip">SKIP</button>
         </div>
-
-        <div class="access-message success" id="accessSuccess">
-            ✓ VERIFIED SUCCESSFULLY
-        </div>
-
-        <div class="access-message normal" id="accessNormal">
-            MEVCUT SÜRÜMÜ KULLANIYORSUNUZ
-        </div>
+        <div class="access-message success" id="accessSuccess">✓ VERIFIED SUCCESSFULLY</div>
+        <div class="access-message normal" id="accessNormal">MEVCUT SÜRÜMÜ KULLANIYORSUNUZ</div>
     </div>
 </div>
 
@@ -445,6 +364,9 @@ ort.env.wasm.numThreads = 1;
 
 const $ = id => document.getElementById(id);
 
+/* ACCESS STATE */
+let freeAccess = false;
+
 /* STARTUP ACCESS VERIFICATION */
 (() => {
     const ACCESS_CODE = "62947104772";
@@ -463,6 +385,8 @@ const $ = id => document.getElementById(id);
         if (finished) return;
         finished = true;
 
+        freeAccess = isVerified;
+
         form.style.display = "none";
 
         if (isVerified) {
@@ -473,31 +397,21 @@ const $ = id => document.getElementById(id);
 
         setTimeout(() => {
             overlay.style.opacity = "0";
-
-            setTimeout(() => {
-                overlay.remove();
-            }, 300);
+            setTimeout(() => overlay.remove(), 300);
         }, 1500);
     }
 
     verify.addEventListener("click", () => {
-        const enteredCode = input.value.trim();
-        finish(enteredCode === ACCESS_CODE);
+        finish(input.value.trim() === ACCESS_CODE);
     });
 
-    skip.addEventListener("click", () => {
-        finish(false);
-    });
+    skip.addEventListener("click", () => finish(false));
 
     input.addEventListener("keydown", event => {
-        if (event.key === "Enter") {
-            verify.click();
-        }
+        if (event.key === "Enter") verify.click();
     });
 
-    setTimeout(() => {
-        input.focus();
-    }, 300);
+    setTimeout(() => input.focus(), 300);
 })();
 
 const MODEL_URL = "https://huggingface.co/relax123666/clearpic-models/resolve/main/realesr-general-x4v3.onnx";
@@ -633,7 +547,7 @@ function makeComparison(type, url) {
     $("compareRange").value = 50;
 }
 
-/* FILE SELECTION - IMPROVED JPG/JPEG SUPPORT */
+/* FILE SELECTION */
 input.addEventListener("change", () => {
     const file = input.files?.[0];
     if (!file) return;
@@ -680,17 +594,13 @@ input.addEventListener("change", () => {
     makeComparison(mediaType, mediaURL);
 });
 
-/* ROBUST IMAGE DECODER */
+/* IMAGE DECODER */
 async function decodeImageFile(file) {
     if (!file) throw new Error("Please select an image.");
 
-    const validImage =
-        file.type.startsWith("image/") ||
-        /\.(jpg|jpeg|png|webp|bmp|gif)$/i.test(file.name);
+    const validImage = file.type.startsWith("image/") || /\.(jpg|jpeg|png|webp|bmp|gif)$/i.test(file.name);
 
-    if (!validImage) {
-        throw new Error("Unsupported image format.");
-    }
+    if (!validImage) throw new Error("Unsupported image format.");
 
     if (typeof createImageBitmap === "function") {
         try {
@@ -813,7 +723,7 @@ async function aiUpscale(source, onProgress) {
     return output;
 }
 
-/* IMAGE AI - UPDATED */
+/* IMAGE AI */
 async function processImage(file) {
     let bitmap = null;
 
@@ -824,9 +734,7 @@ async function processImage(file) {
         const originalWidth = bitmap.width || bitmap.naturalWidth;
         const originalHeight = bitmap.height || bitmap.naturalHeight;
 
-        if (!originalWidth || !originalHeight) {
-            throw new Error("Image dimensions could not be read.");
-        }
+        if (!originalWidth || !originalHeight) throw new Error("Image dimensions could not be read.");
 
         const shrink = Math.min(1, IMAGE_MAX_SIDE / Math.max(originalWidth, originalHeight));
         const width = Math.max(1, Math.round(originalWidth * shrink));
@@ -1042,11 +950,42 @@ document.querySelectorAll(".premium-option").forEach(option => {
     });
 });
 
-/* MAIN PROCESS BUTTON */
-processBtn.addEventListener("click", () => {
+/* MAIN PROCESS BUTTON - ACCESS CODE FIX */
+processBtn.addEventListener("click", async () => {
     if (!currentFile || busy || methodBusy) return;
 
-    openPremium();
+    // Access code is not verified: show Premium
+    if (!freeAccess) {
+        openPremium();
+        return;
+    }
+
+    // Verified access: start AI processing directly
+    busy = true;
+    processBtn.disabled = true;
+    processBtn.textContent = "PROCESSING...";
+
+    try {
+        let result;
+
+        if (mediaType === "image") {
+            result = await processImage(currentFile);
+        } else if (mediaType === "video") {
+            result = await processVideo(currentFile);
+        } else {
+            throw new Error("Unsupported media type.");
+        }
+
+        showResult(result, mediaType);
+
+    } catch (error) {
+        console.error("AzerVision processing error:", error);
+        status("PROCESSING FAILED", error.message || "Something went wrong.");
+    } finally {
+        busy = false;
+        processBtn.disabled = false;
+        processBtn.textContent = "AI ENHANCE " + mediaType.toUpperCase();
+    }
 });
 
 /* COMPARISON SLIDER */
