@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -526,7 +525,6 @@ async function decodeImageFile(file) {
         throw new Error("Unsupported image format.");
     }
 
-    // Try browser's native image bitmap decoder first.
     if (typeof createImageBitmap === "function") {
         try {
             const bitmap = await createImageBitmap(file);
@@ -537,7 +535,6 @@ async function decodeImageFile(file) {
         }
     }
 
-    // Fallback: use an object URL and HTML Image.
     const objectURL = URL.createObjectURL(file);
 
     try {
@@ -649,130 +646,60 @@ async function aiUpscale(source, onProgress) {
     return output;
 }
 
-/* IMAGE AI - IMPROVED IMAGE DECODER */
-
+/* IMAGE AI - UPDATED */
 async function processImage(file) {
     let bitmap = null;
-    let imageURL = null;
 
     try {
         status("READING PHOTO", "Opening your image...");
-
-        if (!file || !file.type.startsWith("image/")) {
-            throw new Error("Geçerli bir fotoğraf seçmelisin.");
-        }
-
-        // First decoding method
-        try {
-            bitmap = await createImageBitmap(file);
-        } catch (firstError) {
-            console.warn("First image decoder failed:", firstError);
-
-            // Alternative decoding method
-            imageURL = await new Promise((resolve, reject) => {
-                const reader = new FileReader();
-
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = () =>
-                    reject(new Error("Fotoğraf dosyası okunamadı."));
-
-                reader.readAsDataURL(file);
-            });
-
-            const image = new Image();
-
-            await new Promise((resolve, reject) => {
-                image.onload = resolve;
-                image.onerror = () =>
-                    reject(new Error("Fotoğraf tarayıcı tarafından çözümlenemedi."));
-
-                image.src = imageURL;
-            });
-
-            bitmap = image;
-        }
+        bitmap = await decodeImageFile(file);
 
         const originalWidth = bitmap.width || bitmap.naturalWidth;
         const originalHeight = bitmap.height || bitmap.naturalHeight;
 
         if (!originalWidth || !originalHeight) {
-            throw new Error("Fotoğrafın boyutları okunamadı.");
+            throw new Error("Image dimensions could not be read.");
         }
 
-        const shrink = Math.min(
-            1,
-            IMAGE_MAX_SIDE / Math.max(originalWidth, originalHeight)
-        );
-
+        const shrink = Math.min(1, IMAGE_MAX_SIDE / Math.max(originalWidth, originalHeight));
         const width = Math.max(1, Math.round(originalWidth * shrink));
         const height = Math.max(1, Math.round(originalHeight * shrink));
-
         const source = makeCanvas(width, height);
-        const sourceContext = source.getContext("2d", {
-            willReadFrequently: true
-        });
+        const sourceContext = source.getContext("2d", {willReadFrequently: true});
 
-        if (!sourceContext) {
-            throw new Error("Fotoğraf hazırlanamadı.");
-        }
+        if (!sourceContext) throw new Error("Could not prepare image canvas.");
 
         sourceContext.drawImage(bitmap, 0, 0, width, height);
-
         status("AI MODEL", "Preparing Real-ESRGAN...");
 
-        const enhanced = await aiUpscale(
-            source,
-            percent => status(
-                "AI PHOTO ENHANCEMENT",
-                "AI is improving image details: " +
-                Math.round(percent) + "%",
-                percent
-            )
-        );
+        const enhanced = await aiUpscale(source, percent => {
+            status("AI PHOTO ENHANCEMENT", "AI is improving image details: " + Math.round(percent) + "%", percent);
+        });
 
-        const finalMax = Math.min(
-            resolution,
-            Math.max(width, height) * 4
-        );
-
-        const scale = finalMax /
-            Math.max(enhanced.width, enhanced.height);
-
+        const finalMax = Math.min(resolution, Math.max(width, height) * 4);
+        const scale = finalMax / Math.max(enhanced.width, enhanced.height);
         const finalCanvas = makeCanvas(
             Math.max(1, Math.round(enhanced.width * scale)),
             Math.max(1, Math.round(enhanced.height * scale))
         );
 
         const finalContext = finalCanvas.getContext("2d");
+        if (!finalContext) throw new Error("Could not prepare output image.");
 
-        if (!finalContext) {
-            throw new Error("Çıktı fotoğrafı hazırlanamadı.");
-        }
-
-        finalContext.drawImage(
-            enhanced,
-            0,
-            0,
-            finalCanvas.width,
-            finalCanvas.height
-        );
+        finalContext.drawImage(enhanced, 0, 0, finalCanvas.width, finalCanvas.height);
 
         return await new Promise((resolve, reject) => {
             finalCanvas.toBlob(blob => {
-                if (blob) {
-                    resolve(blob);
-                } else {
-                    reject(new Error("İyileştirilmiş fotoğraf kaydedilemedi."));
-                }
+                if (blob) resolve(blob);
+                else reject(new Error("Could not export enhanced image."));
             }, "image/png");
         });
 
     } finally {
-        if (bitmap && typeof bitmap.close === "function") {
-            bitmap.close();
-        }
+        if (bitmap && typeof bitmap.close === "function") bitmap.close();
     }
-                                   }
+}
+
 /* LOAD VIDEO ENGINE */
 async function loadEngine() {
     if (engine) return engine;
@@ -949,29 +876,10 @@ document.querySelectorAll(".premium-option").forEach(option => {
 });
 
 /* MAIN PROCESS BUTTON */
-processBtn.addEventListener("click", async () => {
+processBtn.addEventListener("click", () => {
     if (!currentFile || busy || methodBusy) return;
 
-    if (mediaType === "video") {
-        openPremium();
-        return;
-    }
-
-    busy = true;
-    processBtn.disabled = true;
-    downloadBtn.style.display = "none";
-    $("progressFill").style.width = "0%";
-
-    try {
-        const result = await processImage(currentFile);
-        showResult(result, "image");
-    } catch (error) {
-        console.error("AzerVision image processing error:", error);
-        status("PROCESSING FAILED", error.message || "Something went wrong. Check your connection.");
-    } finally {
-        busy = false;
-        processBtn.disabled = false;
-    }
+    openPremium();
 });
 
 /* COMPARISON SLIDER */
