@@ -6,117 +6,6 @@
 <meta name="theme-color" content="#080808">
 <title>AzerVision</title>
 
-/* AZERVISION ACCESS CODE SYSTEM */
-
-const FREE_ACCESS_CODE = "62947104772";
-const FREE_ACCESS_KEY = "azervision_free_access";
-
-const premiumOptions = document.getElementById("premiumOverlay")
-    .querySelector(".premium-options");
-
-const accessArea = document.createElement("div");
-accessArea.id = "accessArea";
-accessArea.style.cssText = "display:grid;gap:10px;margin-bottom:17px;";
-
-accessArea.innerHTML = `
-    <input id="accessCodeInput"
-        type="password"
-        inputmode="numeric"
-        maxlength="11"
-        placeholder="ENTER ACCESS CODE"
-        style="width:100%;padding:14px;background:#0008;color:white;border:1px solid #ffffff30;border-radius:9px;text-align:center;letter-spacing:2px;">
-
-    <button id="accessUnlock"
-        style="padding:14px;background:linear-gradient(110deg,#eee,#999);color:#111;border:0;border-radius:9px;font-weight:900;">
-        UNLOCK FREE ACCESS
-    </button>
-
-    <button id="accessSkip"
-        style="padding:12px;background:#ffffff08;color:#aaa;border:1px solid #ffffff25;border-radius:9px;">
-        SKIP
-    </button>
-
-    <p id="accessError" style="display:none;color:#ff7777;text-align:center;font-size:11px;">
-        Incorrect access code. Please try again.
-    </p>
-`;
-
-premiumOptions.parentElement.insertBefore(accessArea, premiumOptions);
-
-function showAccessScreen() {
-    accessArea.style.display = "grid";
-    premiumOptions.style.display = "none";
-    document.getElementById("accessCodeInput").value = "";
-    document.getElementById("accessError").style.display = "none";
-}
-
-function showPremiumOptions() {
-    accessArea.style.display = "none";
-    premiumOptions.style.display = "grid";
-}
-
-async function runFreeEnhancement() {
-    if (!currentFile || busy || methodBusy) return;
-
-    busy = true;
-    processBtn.disabled = true;
-    processBtn.textContent = "PROCESSING...";
-
-    try {
-        const result = mediaType === "image"
-            ? await processImage(currentFile)
-            : await processVideo(currentFile);
-
-        showResult(result, mediaType);
-    } catch (error) {
-        console.error(error);
-        status("PROCESSING FAILED", error.message || "Please try again.");
-    } finally {
-        busy = false;
-        processBtn.disabled = false;
-        processBtn.textContent = "AI ENHANCE " + mediaType.toUpperCase();
-    }
-}
-
-document.getElementById("accessUnlock").addEventListener("click", async () => {
-    const entered = document.getElementById("accessCodeInput").value.trim();
-
-    if (entered !== FREE_ACCESS_CODE) {
-        document.getElementById("accessError").style.display = "block";
-        return;
-    }
-
-    localStorage.setItem(FREE_ACCESS_KEY, "unlocked");
-    closePremium();
-    await runFreeEnhancement();
-});
-
-document.getElementById("accessCodeInput").addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-        document.getElementById("accessUnlock").click();
-    }
-});
-
-document.getElementById("accessSkip").addEventListener("click", showPremiumOptions);
-
-/* Override the original PROCESS MEDIA click */
-processBtn.addEventListener("click", event => {
-    event.stopImmediatePropagation();
-    event.preventDefault();
-
-    if (!currentFile || busy || methodBusy) return;
-
-    if (localStorage.getItem(FREE_ACCESS_KEY) === "unlocked") {
-        runFreeEnhancement();
-    } else {
-        showAccessScreen();
-        openPremium();
-    }
-}, true);
-
-/* Show the access screen whenever Premium opens */
-premiumClose.addEventListener("click", showAccessScreen);
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:radial-gradient(ellipse at 50% -20%,#292929,transparent 48%),#080808;color:#f4f4f4;font-family:Arial,sans-serif;min-height:100vh}
@@ -243,6 +132,86 @@ main{width:min(1050px,92%);margin:auto;padding:48px 0 60px}
 .premium-toast.show{display:block;animation:premiumAppear .2s ease}
 footer{text-align:center;color:#666;font-size:11px;padding:25px}
 
+/* STARTUP ACCESS VERIFICATION */
+.access-overlay{
+position:fixed;
+inset:0;
+z-index:20000;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+background:#000e;
+backdrop-filter:blur(14px);
+transition:opacity .3s ease;
+}
+.access-modal{
+width:100%;
+max-width:370px;
+padding:27px 22px;
+text-align:center;
+border:1px solid #ffffff30;
+border-radius:18px;
+background:linear-gradient(145deg,#242424,#090909);
+box-shadow:0 20px 70px #000b;
+}
+.access-logo{
+font-size:25px;
+font-weight:900;
+letter-spacing:1px;
+margin-bottom:12px;
+}
+.access-logo span{color:#999}
+.access-description{
+color:#999;
+font-size:12px;
+line-height:1.6;
+margin-bottom:20px;
+}
+.access-input{
+width:100%;
+padding:15px;
+text-align:center;
+color:white;
+background:#ffffff08;
+border:1px solid #ffffff30;
+border-radius:9px;
+outline:none;
+letter-spacing:3px;
+}
+.access-input:focus{border-color:#aaa}
+.access-button{
+width:100%;
+padding:14px;
+margin-top:11px;
+border:0;
+border-radius:9px;
+background:linear-gradient(110deg,#eee,#999);
+color:#111;
+font-weight:900;
+letter-spacing:1px;
+}
+.access-skip{
+width:100%;
+padding:12px;
+margin-top:9px;
+background:#ffffff08;
+border:1px solid #ffffff20;
+border-radius:9px;
+color:#aaa;
+font-size:12px;
+}
+.access-message{
+display:none;
+font-size:13px;
+font-weight:900;
+letter-spacing:1px;
+line-height:1.6;
+padding:18px 5px;
+}
+.access-message.success{color:#ddd}
+.access-message.normal{color:#aaa}
+
 @media(max-width:600px){
 header{padding:13px 4%;gap:8px}
 .logo{font-size:19px}
@@ -266,6 +235,38 @@ main{padding-top:32px}
 </head>
 
 <body>
+
+<!-- STARTUP ACCESS VERIFICATION -->
+<div class="access-overlay" id="accessOverlay">
+    <div class="access-modal">
+        <div id="accessForm">
+            <div class="access-logo">Azer<span>Vision</span></div>
+            <p class="access-description">
+                Enter your access code to continue. You can also skip this step and use the current version.
+            </p>
+            <input
+                class="access-input"
+                id="accessCodeInput"
+                type="password"
+                inputmode="numeric"
+                maxlength="11"
+                placeholder="ENTER ACCESS CODE"
+                autocomplete="off"
+            >
+            <button class="access-button" id="accessVerify">VERIFY ACCESS</button>
+            <button class="access-skip" id="accessSkip">SKIP</button>
+        </div>
+
+        <div class="access-message success" id="accessSuccess">
+            ✓ VERIFIED SUCCESSFULLY
+        </div>
+
+        <div class="access-message normal" id="accessNormal">
+            MEVCUT SÜRÜMÜ KULLANIYORSUNUZ
+        </div>
+    </div>
+</div>
+
 <header>
 <div class="logo">Azer<span>Vision</span></div>
 <div class="header-right">
@@ -443,6 +444,61 @@ ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/";
 ort.env.wasm.numThreads = 1;
 
 const $ = id => document.getElementById(id);
+
+/* STARTUP ACCESS VERIFICATION */
+(() => {
+    const ACCESS_CODE = "62947104772";
+
+    const overlay = $("accessOverlay");
+    const form = $("accessForm");
+    const input = $("accessCodeInput");
+    const verify = $("accessVerify");
+    const skip = $("accessSkip");
+    const success = $("accessSuccess");
+    const normal = $("accessNormal");
+
+    let finished = false;
+
+    function finish(isVerified) {
+        if (finished) return;
+        finished = true;
+
+        form.style.display = "none";
+
+        if (isVerified) {
+            success.style.display = "block";
+        } else {
+            normal.style.display = "block";
+        }
+
+        setTimeout(() => {
+            overlay.style.opacity = "0";
+
+            setTimeout(() => {
+                overlay.remove();
+            }, 300);
+        }, 1500);
+    }
+
+    verify.addEventListener("click", () => {
+        const enteredCode = input.value.trim();
+        finish(enteredCode === ACCESS_CODE);
+    });
+
+    skip.addEventListener("click", () => {
+        finish(false);
+    });
+
+    input.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            verify.click();
+        }
+    });
+
+    setTimeout(() => {
+        input.focus();
+    }, 300);
+})();
 
 const MODEL_URL = "https://huggingface.co/relax123666/clearpic-models/resolve/main/realesr-general-x4v3.onnx";
 const TILE_SIZE = 128;
