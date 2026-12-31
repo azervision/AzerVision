@@ -26,7 +26,7 @@ main{width:min(1050px,92%);margin:auto;padding:48px 0 60px}
 .hero h1 span{color:#aaa}
 .hero p{color:#888;font-size:13px;margin-top:12px}
 .panel{background:linear-gradient(145deg,#ffffff0d,#ffffff03);border:1px solid #ffffff20;border-radius:19px;padding:24px;box-shadow:inset 0 1px #ffffff12,0 15px 40px #0008;backdrop-filter:blur(18px)}
-.main-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;background:#ffffff08;border:1px solid #ffffff18;border-radius:13px;margin-bottom:18px}
+.main-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px;background:#ffffff08;border:1px solid #ffffff18;border-radius:13px;margin-bottom:18px}
 .main-tab{padding:15px 8px;border-radius:9px;background:transparent;color:#888;font-size:13px;font-weight:800;letter-spacing:1.5px;border:1px solid transparent}
 .main-tab.active{color:#111;background:linear-gradient(110deg,#eee,#aaa)}
 .view{display:none}
@@ -81,6 +81,32 @@ main{width:min(1050px,92%);margin:auto;padding:48px 0 60px}
 .tiktok{background:#171717;border:1px solid #555}
 .telegram{background:#168acb}
 .youtube{background:#d92323}
+
+/* SCENEPACKS */
+.scene-category-tabs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:18px 0}
+.scene-category-tab{padding:15px 8px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff08;color:#999;font-size:12px;font-weight:900;letter-spacing:1.5px}
+.scene-category-tab.active{background:linear-gradient(110deg,#eee,#aaa);color:#111}
+.scene-section-title{font-size:13px;color:#aaa;letter-spacing:1.5px;margin:22px 0 12px}
+.scene-artist-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.scene-artist{min-width:0;min-height:95px;padding:16px 12px;text-align:left;border:1px solid #ffffff20;border-radius:12px;background:linear-gradient(145deg,#ffffff10,#0005);transition:.2s}
+.scene-artist:hover{border-color:#aaa;background:#ffffff12}
+.scene-artist strong{display:block;font-size:14px;margin-bottom:7px}
+.scene-artist span{font-size:10px;color:#888}
+.scene-artist.active{border-color:#ddd;background:#ffffff18}
+.scene-back{display:none;padding:9px 13px;margin:18px 0 12px;border:1px solid #ffffff25;border-radius:8px;background:#ffffff08;color:#bbb;font-size:11px}
+.scene-back.show{display:inline-block}
+.scene-selected-title{font-size:19px;font-weight:800;margin:12px 0 6px}
+.scene-selected-sub{font-size:11px;color:#888;margin-bottom:16px}
+.scene-clip-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.scene-clip-card{min-width:0;padding:10px;border:1px solid #ffffff20;border-radius:12px;background:#0005}
+.scene-clip-preview{width:100%;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;border-radius:8px;background:linear-gradient(145deg,#333,#101010);overflow:hidden;color:#888;font-size:11px}
+.scene-clip-preview video{width:100%;height:100%;object-fit:cover}
+.scene-clip-card h3{font-size:12px;margin:10px 0 5px}
+.scene-clip-card p{font-size:10px;color:#888;line-height:1.5}
+.scene-clip-download{display:block;width:100%;padding:10px;margin-top:10px;border-radius:7px;border:1px solid #ffffff25;background:#ffffff12;color:#ddd;text-align:center;text-decoration:none;font-size:10px;font-weight:800}
+.scene-empty{padding:25px 15px;text-align:center;border:1px dashed #ffffff25;border-radius:12px;background:#ffffff05;color:#888;font-size:12px;line-height:1.7}
+.scene-empty strong{display:block;color:#ddd;font-size:14px;margin-bottom:8px}
+.scene-notice{margin-top:17px;padding:13px;border:1px solid #ffffff18;border-radius:9px;background:#ffffff06;color:#888;font-size:10px;line-height:1.7}
 
 /* AZERMETHOD */
 .method-hero{text-align:center;padding:22px 10px 25px;border:1px solid #ffffff16;border-radius:14px;background:linear-gradient(145deg,#ffffff0c,#ffffff02);margin-bottom:20px}
@@ -164,6 +190,12 @@ main{padding-top:32px}
 .method-info-item{padding:12px 4px}
 .method-info-item strong{font-size:13px}
 .method-info-item span{font-size:8px}
+.scene-artist-grid,.scene-clip-grid{gap:9px}
+.scene-artist{padding:13px 10px;min-height:88px}
+.scene-artist strong{font-size:12px}
+.scene-clip-card{padding:8px}
+.scene-clip-card h3{font-size:11px}
+.main-tab{font-size:10px;letter-spacing:1px;padding:13px 4px}
 }
 </style>
 </head>
@@ -204,6 +236,7 @@ main{padding-top:32px}
 <div class="main-tabs" id="mainTabs">
 <button class="main-tab active" data-view="qualityView">QUALITY</button>
 <button class="main-tab" data-view="presetsView">PRESETS</button>
+<button class="main-tab" data-view="scenepacksView">SCENEPACKS</button>
 </div>
 
 <section class="view active" id="qualityView">
@@ -273,6 +306,33 @@ main{padding-top:32px}
 <button class="category-tab" data-category="COLORING">COLORING</button>
 </div>
 <div class="preset-grid" id="presetGrid"></div>
+</section>
+
+<!-- SCENEPACKS -->
+<section class="view" id="scenepacksView">
+<h2 class="heading">SCENEPACKS LIBRARY</h2>
+<p class="sub">Find clips and scene collections for your edits.</p>
+
+<div class="scene-category-tabs">
+<button class="scene-category-tab active" data-scene-category="KPOP">K-POP</button>
+<button class="scene-category-tab" data-scene-category="FOOTBALL">FOOTBALL</button>
+</div>
+
+<div id="sceneArtistArea">
+<h3 class="scene-section-title" id="sceneGroupTitle">SELECT AN ARTIST</h3>
+<div class="scene-artist-grid" id="sceneArtistGrid"></div>
+</div>
+
+<button class="scene-back" id="sceneBack">← BACK TO ARTISTS</button>
+<div id="sceneClipsArea" style="display:none">
+<h2 class="scene-selected-title" id="sceneSelectedTitle"></h2>
+<p class="scene-selected-sub">Available clips and downloads</p>
+<div class="scene-clip-grid" id="sceneClipGrid"></div>
+</div>
+
+<div class="scene-notice">
+SCENEPACKS are provided as editing resources. New collections can be added to this library over time.
+</div>
 </section>
 
 <section class="view" id="methodView">
@@ -954,13 +1014,11 @@ document.querySelectorAll(".premium-option").forEach(option => {
 processBtn.addEventListener("click", async () => {
     if (!currentFile || busy || methodBusy) return;
 
-    // Access code is not verified: show Premium
     if (!freeAccess) {
         openPremium();
         return;
     }
 
-    // Verified access: start AI processing directly
     busy = true;
     processBtn.disabled = true;
     processBtn.textContent = "PROCESSING...";
@@ -1085,6 +1143,267 @@ document.querySelectorAll(".category-tab").forEach(tab => {
 });
 
 renderPresets("CC");
+
+/* SCENEPACKS DATA
+   Add your own clip links here.
+   preview: direct MP4 video link for preview.
+   download: direct download link for the clip.
+*/
+const sceneClips = {
+    "Jungkook": [],
+    "V": [],
+    "Jimin": [],
+    "Jin": [],
+    "J-Hope": [],
+    "Suga": [],
+    "RM": [],
+    "Jisoo": [],
+    "Jennie": [],
+    "Rosé": [],
+    "Lisa": [],
+    "S.Coups": [],
+    "Jeonghan": [],
+    "Joshua": [],
+    "Jun": [],
+    "Hoshi": [],
+    "Wonwoo": [],
+    "Woozi": [],
+    "DK": [],
+    "Mingyu": [],
+    "The8": [],
+    "Seungkwan": [],
+    "Vernon": [],
+    "Dino": [],
+    "Bang Chan": [],
+    "Lee Know": [],
+    "Changbin": [],
+    "Hyunjin": [],
+    "Han": [],
+    "Felix": [],
+    "Seungmin": [],
+    "I.N": [],
+    "Nayeon": [],
+    "Jeongyeon": [],
+    "Momo": [],
+    "Sana": [],
+    "Jihyo": [],
+    "Mina": [],
+    "Dahyun": [],
+    "Chaeyoung": [],
+    "Tzuyu": [],
+    "Cristiano Ronaldo": [],
+    "Neymar Jr": [],
+    "Lionel Messi": [],
+    "Kylian Mbappé": []
+};
+
+const sceneGroups = {
+    KPOP: [
+        {
+            name: "BTS",
+            members: ["Jungkook","V","Jimin","Jin","J-Hope","Suga","RM"]
+        },
+        {
+            name: "BLACKPINK",
+            members: ["Jisoo","Jennie","Rosé","Lisa"]
+        },
+        {
+            name: "SEVENTEEN",
+            members: ["S.Coups","Jeonghan","Joshua","Jun","Hoshi","Wonwoo","Woozi","DK","Mingyu","The8","Seungkwan","Vernon","Dino"]
+        },
+        {
+            name: "Stray Kids",
+            members: ["Bang Chan","Lee Know","Changbin","Hyunjin","Han","Felix","Seungmin","I.N"]
+        },
+        {
+            name: "TWICE",
+            members: ["Nayeon","Jeongyeon","Momo","Sana","Jihyo","Mina","Dahyun","Chaeyoung","Tzuyu"]
+        },
+        {
+            name: "NewJeans",
+            members: ["NewJeans"]
+        }
+    ],
+    FOOTBALL: [
+        {
+            name: "Cristiano Ronaldo",
+            members: ["Cristiano Ronaldo"]
+        },
+        {
+            name: "Neymar Jr",
+            members: ["Neymar Jr"]
+        },
+        {
+            name: "Lionel Messi",
+            members: ["Lionel Messi"]
+        },
+        {
+            name: "Kylian Mbappé",
+            members: ["Kylian Mbappé"]
+        }
+    ]
+};
+
+let currentSceneCategory = "KPOP";
+let currentSceneMember = null;
+
+function renderSceneGroups() {
+    const grid = $("sceneArtistGrid");
+    grid.innerHTML = "";
+    $("sceneArtistArea").style.display = "block";
+    $("sceneClipsArea").style.display = "none";
+    $("sceneBack").classList.remove("show");
+    currentSceneMember = null;
+
+    const groups = sceneGroups[currentSceneCategory];
+    $("sceneGroupTitle").textContent = currentSceneCategory === "KPOP" ? "SELECT A K-POP GROUP" : "SELECT A FOOTBALL PLAYER";
+
+    groups.forEach(group => {
+        const card = document.createElement("button");
+        card.className = "scene-artist";
+
+        const title = document.createElement("strong");
+        title.textContent = group.name;
+
+        const count = document.createElement("span");
+        count.textContent = group.members.length + (group.members.length === 1 ? " PLAYER" : " MEMBERS");
+
+        card.append(title, count);
+        card.addEventListener("click", () => {
+            if (currentSceneCategory === "FOOTBALL") {
+                openSceneMember(group.members[0]);
+            } else {
+                renderSceneMembers(group);
+            }
+        });
+
+        grid.appendChild(card);
+    });
+}
+
+function renderSceneMembers(group) {
+    const grid = $("sceneArtistGrid");
+    grid.innerHTML = "";
+
+    $("sceneGroupTitle").textContent = group.name + " · SELECT MEMBER";
+    $("sceneBack").classList.add("show");
+
+    group.members.forEach(member => {
+        const card = document.createElement("button");
+        card.className = "scene-artist";
+
+        const title = document.createElement("strong");
+        title.textContent = member;
+
+        const count = document.createElement("span");
+        count.textContent = "VIEW SCENEPACKS";
+
+        card.append(title, count);
+        card.addEventListener("click", () => openSceneMember(member));
+
+        grid.appendChild(card);
+    });
+}
+
+function openSceneMember(member) {
+    currentSceneMember = member;
+
+    $("sceneArtistArea").style.display = "none";
+    $("sceneClipsArea").style.display = "block";
+    $("sceneBack").classList.add("show");
+    $("sceneSelectedTitle").textContent = member;
+
+    renderSceneClips(member);
+}
+
+function renderSceneClips(member) {
+    const grid = $("sceneClipGrid");
+    grid.innerHTML = "";
+
+    const clips = sceneClips[member] || [];
+
+    if (!clips.length) {
+        const empty = document.createElement("div");
+        empty.className = "scene-empty";
+        empty.style.gridColumn = "1 / -1";
+
+        const title = document.createElement("strong");
+        title.textContent = "SCENEPACK COMING SOON";
+
+        const description = document.createElement("span");
+        description.textContent = "Clips for " + member + " have not been added yet.";
+
+        empty.append(title, description);
+        grid.appendChild(empty);
+        return;
+    }
+
+    clips.forEach((clip, index) => {
+        const card = document.createElement("article");
+        card.className = "scene-clip-card";
+
+        const preview = document.createElement("div");
+        preview.className = "scene-clip-preview";
+
+        if (clip.preview) {
+            const video = document.createElement("video");
+            video.src = clip.preview;
+            video.controls = true;
+            video.preload = "metadata";
+            video.playsInline = true;
+            preview.appendChild(video);
+        } else {
+            preview.textContent = "VIDEO PREVIEW";
+        }
+
+        const title = document.createElement("h3");
+        title.textContent = clip.title || "Scene Clip " + (index + 1);
+
+        const description = document.createElement("p");
+        description.textContent = clip.description || "SCENEPACK VIDEO";
+
+        card.append(preview, title, description);
+
+        if (clip.download) {
+            const link = document.createElement("a");
+            link.className = "scene-clip-download";
+            link.href = clip.download;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "DOWNLOAD CLIP";
+            card.appendChild(link);
+        }
+
+        grid.appendChild(card);
+    });
+}
+
+document.querySelectorAll(".scene-category-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+        document.querySelectorAll(".scene-category-tab").forEach(x => x.classList.remove("active"));
+        tab.classList.add("active");
+
+        currentSceneCategory = tab.dataset.sceneCategory;
+        renderSceneGroups();
+    });
+});
+
+$("sceneBack").addEventListener("click", () => {
+    if (currentSceneCategory === "KPOP" && currentSceneMember) {
+        const group = sceneGroups.KPOP.find(item => item.members.includes(currentSceneMember));
+
+        if (group) {
+            $("sceneClipsArea").style.display = "none";
+            $("sceneArtistArea").style.display = "block";
+            renderSceneMembers(group);
+            return;
+        }
+    }
+
+    renderSceneGroups();
+});
+
+renderSceneGroups();
 
 /* AZERMETHOD FILE HANDLING */
 function methodStatus(title, message) {
